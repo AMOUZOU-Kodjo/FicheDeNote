@@ -168,7 +168,7 @@ export async function buildPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEMP
   const columns = templateColumns(model);
   const width = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const startY = drawPageHeader(doc, meta, model);
+  const startY = 34;
 
   autoTable(doc, {
     startY,
