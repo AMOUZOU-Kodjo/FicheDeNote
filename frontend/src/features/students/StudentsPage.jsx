@@ -93,7 +93,7 @@ export function StudentsPage() {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <div className="flex justify-center gap-1 sm:justify-start">
+        <div className="flex gap-1">
           <Button size="sm" variant="ghost" aria-label={`Modifier ${row.last_name}`} onClick={() => openEdit(row)}>
             <Pencil className="size-4" aria-hidden="true" />
           </Button>
@@ -141,7 +141,7 @@ export function StudentsPage() {
               <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-base-content/60" aria-hidden="true" />
               <Input name="search" aria-label="Rechercher un élève" className="pl-10" placeholder="Rechercher un élève" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <label className="flex min-h-11 items-center justify-center gap-2 text-sm sm:justify-start">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
               <input type="checkbox" className="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
               Afficher les archivés
             </label>

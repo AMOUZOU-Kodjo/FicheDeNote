@@ -62,7 +62,7 @@ export function CourseManager({ classes, subjects, courses, repos }) {
         </>
       }
     >
-      {courses.length === 0 && <p className="text-center text-sm text-base-content/70 sm:text-left">Aucun cours configuré.</p>}
+      {courses.length === 0 && <p className="text-sm text-base-content/70">Aucun cours configuré.</p>}
       <ul className="divide-y divide-base-300">
         {courses.map((course) => {
           const classGroup = classes.find((item) => item.id === course.class_id);

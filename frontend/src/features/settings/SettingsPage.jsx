@@ -42,11 +42,11 @@ export function SettingsPage() {
         </Card>
 
         <Card title="Données locales" description="Aucune donnée n'est envoyée tant que la synchronisation n'est pas activée.">
-          <p className="text-center text-sm text-base-content/80 sm:text-left">
+          <p className="text-sm text-base-content/80">
             {pendingCount ?? 0} changement{pendingCount === 1 ? '' : 's'} en attente de synchronisation.
           </p>
-          <div className="mt-4 flex justify-center sm:justify-start">
-            <Button variant="error" onClick={() => setConfirmReset(true)}>
+          <div className="mt-4">
+            <Button variant="error" className="w-full sm:w-auto" onClick={() => setConfirmReset(true)}>
               Réinitialiser toutes les données locales
             </Button>
           </div>

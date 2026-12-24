@@ -12,8 +12,8 @@ export function Toast({ toast, onDismiss }) {
   if (!toast) return null;
   const tone = toast.tone === 'error' ? 'alert-error' : toast.tone === 'warning' ? 'alert-warning' : 'alert-success';
   return (
-    <div className="toast toast-bottom toast-center z-50 w-full max-w-[calc(100vw-2rem)] p-4 sm:toast-end sm:w-auto sm:max-w-md">
-      <div className={`alert ${tone} justify-center shadow-md sm:justify-start`} role="status" aria-live="polite">
+    <div className="toast toast-bottom toast-end z-50 w-full max-w-[calc(100vw-2rem)] p-4 sm:w-auto sm:max-w-md">
+      <div className={`alert ${tone} shadow-md`} role="status" aria-live="polite">
         <span className="text-sm font-medium">{toast.message}</span>
         {toast.undo && (
           <Button size="sm" variant="ghost" onClick={() => { toast.undo(); onDismiss(); }}>

@@ -22,7 +22,7 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange })
           <tr>
             <th className="sticky-left sticky-top min-w-44">Élève</th>
             {assessments.map((assessment) => (
-              <th key={assessment.id} className="sticky-top whitespace-nowrap text-center">
+              <th key={assessment.id} className="sticky-top whitespace-nowrap">
                 {assessment.label}
                 <span className="ml-1 text-xs font-normal text-base-content/60">/{assessment.max_score}</span>
               </th>
@@ -36,7 +36,7 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange })
                 {student.last_name} {student.first_names}
               </th>
               {assessments.map((assessment, assessmentIndex) => (
-                <td key={assessment.id} className="py-1 text-center">
+                <td key={assessment.id} className="py-1">
                   <GradeCell
                     grade={gradesByKey[`${assessment.id}\u0000${student.id}`]}
                     maxScore={assessment.max_score}

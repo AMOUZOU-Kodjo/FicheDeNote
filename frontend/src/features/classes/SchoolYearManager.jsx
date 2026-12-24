@@ -51,7 +51,7 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
         </Button>
       }
     >
-      {sortedYears.length === 0 && <p className="text-center text-sm text-base-content/70 sm:text-left">Aucune année scolaire.</p>}
+      {sortedYears.length === 0 && <p className="text-sm text-base-content/70">Aucune année scolaire.</p>}
       <div className="space-y-3">
         {sortedYears.map((year) => {
           const yearPeriods = periods
@@ -64,7 +64,7 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
                   <p className="font-semibold">{year.label}</p>
                   <p className="text-xs text-base-content/70">{year.period_type}</p>
                 </div>
-                <div className="flex justify-center gap-2 sm:justify-start">
+                <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => { setPeriodForYear(year.id); setOrder(String(yearPeriods.length + 1)); }}>
                     <Plus className="size-4" aria-hidden="true" /> Période
                   </Button>
@@ -74,7 +74,7 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
                 </div>
               </div>
               {yearPeriods.length > 0 && (
-                <ul className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                <ul className="mt-3 flex flex-wrap gap-2">
                   {yearPeriods.map((period) => (
                     <li key={period.id} className="badge gap-2 border-base-300 bg-base-200 py-2">
                       Période {period.order} · poids {period.weight}

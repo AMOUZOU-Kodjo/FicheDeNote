@@ -26,7 +26,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-col items-start gap-1">
       <Input
         ref={inputRef}
         name="grade"

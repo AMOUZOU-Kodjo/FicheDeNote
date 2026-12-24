@@ -22,13 +22,13 @@ export function GradeList({ students, assessment, gradesByKey, onGradeChange }) 
       {students.map((student, studentIndex) => (
         <div
           key={student.id}
-          className={`flex flex-col items-center gap-2 rounded-box border bg-base-100 p-3 text-center ${
+          className={`flex items-center justify-between gap-3 rounded-box border bg-base-100 p-3 ${
             studentIndex === index ? 'border-primary' : 'border-base-300'
           }`}
         >
           <button
             type="button"
-            className="min-w-0 text-center text-sm font-medium"
+            className="min-w-0 flex-1 text-left text-sm font-medium"
             onClick={() => setIndex(studentIndex)}
           >
             {student.last_name} {student.first_names}
