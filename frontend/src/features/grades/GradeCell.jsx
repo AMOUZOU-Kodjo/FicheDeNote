@@ -37,7 +37,10 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
         value={status === GRADE_STATUSES.PRESENT ? String(value ?? '') : ''}
         disabled={status !== GRADE_STATUSES.PRESENT}
         placeholder="—"
-        error={outOfRange ? `Hors barème (max ${maxScore})` : invalid ? 'Valeur invalide' : ''}
+        min={0}
+        max={maxScore}
+        step="any"
+        error={outOfRange ? `Note entre 0 et ${maxScore}` : invalid ? 'Valeur invalide' : ''}
         onChange={(event) => handleValue(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {

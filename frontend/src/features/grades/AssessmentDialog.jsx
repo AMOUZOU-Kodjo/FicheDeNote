@@ -45,7 +45,7 @@ export function AssessmentDialog({ open, onClose, courseId, periodId, repos }) {
           options={Object.entries(ASSESSMENT_TYPE_LABELS).map(([value, labelText]) => ({ value, label: labelText }))} />
         <Input name="label" label="Libellé" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Interrogation 1" />
         <Input name="date" label="Date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-        <Input name="max_score" label="Barème" type="number" min="0.1" step="0.5" inputMode="decimal" value={maxScore} onChange={(event) => setMaxScore(event.target.value)} required />
+        <Input name="max_score" label="Barème" type="number" min="1" step="any" inputMode="decimal" value={maxScore} onChange={(event) => setMaxScore(event.target.value)} required hint="Note maximale de l’évaluation (ex. 10 ou 20). La note sera ramenée sur 20 pour le calcul." />
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
       </form>
     </Modal>

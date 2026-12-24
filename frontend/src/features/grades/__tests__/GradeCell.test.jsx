@@ -15,7 +15,7 @@ describe('GradeCell', () => {
   it('signale immédiatement une note hors barème (texte et aria-invalid)', () => {
     render(<GradeCell grade={{ value: 21, status: GRADE_STATUSES.PRESENT }} maxScore={20} onChange={vi.fn()} />);
     expect(screen.getByLabelText('Note').getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByRole('alert').textContent).toContain('Hors barème');
+    expect(screen.getByRole('alert').textContent).toContain('Note entre 0 et 20');
   });
 
   it('permet de choisir une absence non justifiée ou justifiée', () => {
