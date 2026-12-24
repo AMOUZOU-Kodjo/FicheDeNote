@@ -19,6 +19,10 @@ Principe : ne pas inventer de règle scolaire. Toute règle par défaut issue de
 | 2026-12-24 | Moyenne de classe sans MI ni MD | Si un élève n'a aucune note d'interrogation ni de devoir mais une composition, `Moy = Compo` (symétrique à la règle « si une catégorie est vide, l'autre ») et la fiche est signalée `incomplete`. | À confirmer |
 | 2026-12-24 | `course.formula` | Le jalon M1 n'implémente que la formule par défaut ; toute autre valeur lève une erreur explicite plutôt que de calculer silencieusement une règle non définie. Le format des formules personnalisées reste à spécifier. | À confirmer |
 | 2026-12-24 | Secrets | Aucun fichier `.env` contenant des secrets n'est lu ni créé ; les motifs `.env` et `.env.*` sont ignorés par Git. | Retenu |
+| 2026-12-24 | Profil local M2 | Avant M4, un profil local sans compte est créé dans `localStorage` (`carnet-notes:local-profile`) et identifie une base Dexie `carnet-notes-<teacher_id>` par enseignant sur l'appareil. | Issu de `SKILL.md` §5 et §11 |
+| 2026-12-24 | Écriture atomique | Chaque création, modification ou suppression logique écrit l'entité et son opération `outbox` (`status: pending`) dans une seule transaction Dexie. `version` reste `null` localement jusqu'à l'attribution par le serveur en M4/M5. | Issu de `SKILL.md` §5 et §7 |
+| 2026-12-24 | Clé d'une note | `grade.id` est un UUID v5 déterministe du couple `(assessment_id, student_id)` : deux appareils produisent la même clé pour la même note. | Issu de `SKILL.md` §5 |
+| 2026-12-24 | Annulation locale | L'annulation après une action réenregistre l'état précédent avec une nouvelle opération `outbox` ; l'historique n'est jamais effacé. La suppression définitive de la base locale demande une confirmation explicite dans Paramètres. | Retenu |
 
 ## Questions ouvertes à confirmer avec les enseignants
 
