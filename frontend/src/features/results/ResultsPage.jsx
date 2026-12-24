@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/EmptyState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
 import { StatCard } from '../../components/StatCard.jsx';
-import { FLAG_LABELS, formatRank, formatScore } from '../../config/labels.js';
+import { ASSESSMENT_TYPE_LABELS, ASSESSMENT_TYPE_SHORT, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../../config/labels.js';
 import { computePeriodSheet } from '../../domain/index.js';
 import { useLocalData } from '../../hooks/useLocalData.js';
 import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
@@ -19,6 +19,14 @@ export function ResultsPage() {
     classGroup, yearPeriods, classCourses, classId, courseId, periodId, select,
   } = usePeriodSelection(data);
 
+  const selectedAssessments = useMemo(
+    () => assessments
+      .filter((a) => a.course_id === courseId && a.period_id === periodId)
+      .slice()
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '')),
+    [assessments, courseId, periodId],
+  );
+
   const sheet = useMemo(
     () =>
       courseId && periodId
@@ -26,16 +34,44 @@ export function ResultsPage() {
             course: classCourses.find((c) => c.id === courseId),
             period: yearPeriods.find((p) => p.id === periodId),
             students: students.filter((s) => s.class_id === classId && s.status !== 'archived'),
-            assessments: assessments.filter((a) => a.course_id === courseId && a.period_id === periodId),
+            assessments: selectedAssessments,
             grades,
           })
         : null,
-    [courseId, periodId, classId, classCourses, yearPeriods, students, assessments, grades],
+    [courseId, periodId, classId, classCourses, yearPeriods, students, selectedAssessments, grades],
   );
+
+  const shortLabels = useMemo(() => {
+    const totals = {};
+    for (const a of selectedAssessments) totals[a.type] = (totals[a.type] ?? 0) + 1;
+    const seen = {};
+    return Object.fromEntries(selectedAssessments.map((a) => {
+      const short = ASSESSMENT_TYPE_SHORT[a.type] ?? (ASSESSMENT_TYPE_LABELS[a.type]?.slice(0, 1) ?? 'N');
+      seen[a.type] = (seen[a.type] ?? 0) + 1;
+      return [a.id, totals[a.type] > 1 ? `${short}${seen[a.type]}` : short];
+    }));
+  }, [selectedAssessments]);
+
+  function renderGrade(row, assessmentId) {
+    const grade = row.grades?.[assessmentId];
+    if (!grade) return '—';
+    if (grade.status && grade.status !== 'present') {
+      if (grade.status === 'absent_unjustified') return '00,00';
+      return GRADE_STATUS_LABELS[grade.status] ?? '—';
+    }
+    if (grade.raw === null || grade.raw === undefined) return '—';
+    return formatScore(grade.raw);
+  }
 
   const columns = [
     { key: 'rank', label: 'Rang', render: (row) => formatRank(row.rank, row.mention) },
     { key: 'name', label: 'Élève', render: (row) => `${row.last_name} ${row.first_names}` },
+    ...selectedAssessments.map((assessment) => ({
+      key: `assessment-${assessment.id}`,
+      label: `${shortLabels[assessment.id] ?? assessment.label} /${assessment.max_score}`,
+      align: 'right',
+      render: (row) => renderGrade(row, assessment.id),
+    })),
     { key: 'mc', label: 'MC', align: 'right', render: (row) => formatScore(row.mc) },
     { key: 'moyenne', label: 'Moyenne', align: 'right', render: (row) => formatScore(row.moyenne) },
     { key: 'total', label: 'Total', align: 'right', render: (row) => formatScore(row.total) },

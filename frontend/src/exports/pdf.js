@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import regularFontUrl from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf?url';
 import boldFontUrl from '@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf?url';
-import { ASSESSMENT_TYPE_LABELS, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../config/labels.js';
+import { ASSESSMENT_TYPE_LABELS, ASSESSMENT_TYPE_SHORT, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../config/labels.js';
 import { EXPORT_THEME, rgb } from './theme.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate, templateColumns } from './template.js';
 import { documentFilename, saveBlob } from './download.js';
@@ -42,8 +42,20 @@ export function cellText(row, key, assessment = null) {
   }
 }
 
-export function assessmentLabel(assessment) {
-  const name = (assessment.label || ASSESSMENT_TYPE_LABELS[assessment.type] || 'Évaluation').trim();
+export function assessmentShortLabels(assessments = []) {
+  const totals = {};
+  for (const a of assessments) totals[a.type] = (totals[a.type] ?? 0) + 1;
+  const seen = {};
+  return Object.fromEntries(assessments.map((a) => {
+    const short = ASSESSMENT_TYPE_SHORT[a.type] ?? (ASSESSMENT_TYPE_LABELS[a.type]?.slice(0, 1) ?? 'N');
+    seen[a.type] = (seen[a.type] ?? 0) + 1;
+    const label = totals[a.type] > 1 ? `${short}${seen[a.type]}` : short;
+    return [a.id, label];
+  }));
+}
+
+export function assessmentLabel(assessment, shortLabel) {
+  const name = shortLabel || (assessment.label || ASSESSMENT_TYPE_LABELS[assessment.type] || 'Évaluation').trim();
   return `${name}\n/${assessment.max_score}`;
 }
 
@@ -52,10 +64,11 @@ export function buildDocumentColumns(model, assessments = []) {
   if (!model.show_assessments) return columns;
   const nameIndex = columns.findIndex((column) => column.key === 'name');
   const insertAt = nameIndex >= 0 ? nameIndex + 1 : 0;
+  const shortLabels = assessmentShortLabels(assessments);
   const assessmentColumns = assessments.map((assessment) => ({
     key: `assessment:${assessment.id}`,
     assessment,
-    label: assessmentLabel(assessment),
+    label: assessmentLabel(assessment, shortLabels[assessment.id]),
     numeric: true,
   }));
   return [...columns.slice(0, insertAt), ...assessmentColumns, ...columns.slice(insertAt)];

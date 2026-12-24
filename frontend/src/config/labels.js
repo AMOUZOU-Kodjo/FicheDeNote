@@ -11,6 +11,12 @@ export const ASSESSMENT_TYPE_LABELS = Object.freeze({
   composition: 'Composition',
 });
 
+export const ASSESSMENT_TYPE_SHORT = Object.freeze({
+  interrogation: 'I',
+  devoir: 'D',
+  composition: 'Compo',
+});
+
 export const SEX_LABELS = Object.freeze({
   M: 'Masculin',
   F: 'Féminin',
