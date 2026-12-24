@@ -1,0 +1,31 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ToastProvider } from './context/ToastContext.jsx';
+import { AppLayout } from './layouts/AppLayout.jsx';
+import { ClassesPage } from './features/classes/ClassesPage.jsx';
+import { DashboardPage } from './features/dashboard/DashboardPage.jsx';
+import { DocumentsPage } from './features/documents/DocumentsPage.jsx';
+import { GradesPage } from './features/grades/GradesPage.jsx';
+import { ResultsPage } from './features/results/ResultsPage.jsx';
+import { SettingsPage } from './features/settings/SettingsPage.jsx';
+import { StudentsPage } from './features/students/StudentsPage.jsx';
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/classes" element={<ClassesPage />} />
+            <Route path="/eleves" element={<StudentsPage />} />
+            <Route path="/grades" element={<GradesPage />} />
+            <Route path="/results" element={<ResultsPage />} />
+            <Route path="/documents" element={<DocumentsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
+  );
+}

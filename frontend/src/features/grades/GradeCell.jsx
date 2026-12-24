@@ -1,0 +1,64 @@
+import { Input } from '../../components/Input.jsx';
+import { GRADE_STATUSES, toDecimal } from '../../domain/index.js';
+
+const SHORT_STATUS = [
+  { value: GRADE_STATUSES.PRESENT, short: '—', label: 'Présent' },
+  { value: GRADE_STATUSES.ABSENT_JUSTIFIED, short: 'AJ', label: 'Absence justifiée' },
+  { value: GRADE_STATUSES.ABSENT_UNJUSTIFIED, short: 'ANJ', label: 'Absence non justifiée' },
+  { value: GRADE_STATUSES.EXEMPT, short: 'Disp', label: 'Dispense' },
+];
+
+/** Une cellule de saisie écrit immédiatement ; la virgule est acceptée et le hors-barème signalé. */
+export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFocus = false }) {
+  const status = grade?.status ?? GRADE_STATUSES.PRESENT;
+  const value = grade?.value ?? '';
+  const decimal = toDecimal(value);
+  const outOfRange = status === GRADE_STATUSES.PRESENT && decimal !== null &&
+    (decimal.lt(0) || decimal.gt(maxScore));
+  const invalid = status === GRADE_STATUSES.PRESENT && value !== '' && value !== null && decimal === null;
+
+  function handleValue(raw) {
+    onChange({ value: raw === '' ? null : raw, status: GRADE_STATUSES.PRESENT });
+  }
+
+  function handleStatus(nextStatus) {
+    onChange({ value: null, status: nextStatus });
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <Input
+        ref={inputRef}
+        name="grade"
+        aria-label="Note"
+        inputMode="decimal"
+        autoFocus={autoFocus}
+        className="w-20"
+        value={status === GRADE_STATUSES.PRESENT ? String(value ?? '') : ''}
+        disabled={status !== GRADE_STATUSES.PRESENT}
+        placeholder="—"
+        error={outOfRange ? `Hors barème (max ${maxScore})` : invalid ? 'Valeur invalide' : ''}
+        onChange={(event) => handleValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onEnter?.();
+          }
+        }}
+      />
+      <select
+        className="select select-xs min-h-11 w-20 bg-base-100 text-base-content"
+        aria-label="Statut de la note"
+        title="Statut de la note"
+        value={status}
+        onChange={(event) => handleStatus(event.target.value)}
+      >
+        {SHORT_STATUS.map((option) => (
+          <option key={option.value} value={option.value} title={option.label}>
+            {option.short}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
