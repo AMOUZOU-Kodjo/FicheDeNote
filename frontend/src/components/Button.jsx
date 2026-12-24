@@ -1,0 +1,26 @@
+import { forwardRef } from 'react';
+
+const VARIANTS = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  outline: 'btn-outline',
+  ghost: 'btn-ghost',
+  error: 'btn-error',
+};
+
+export const Button = forwardRef(function Button(
+  { variant = 'primary', size = 'md', className = '', type = 'button', children, ...props },
+  ref,
+) {
+  const sizing = size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '';
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={`btn min-h-11 ${VARIANTS[variant] ?? ''} ${sizing} ${className}`}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+});

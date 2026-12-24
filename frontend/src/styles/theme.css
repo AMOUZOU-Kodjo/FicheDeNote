@@ -1,0 +1,62 @@
+/* Seule source de couleurs : thème DaisyUI (SKILL.md §12). */
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: carnet --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "carnet";
+  default: true;
+  color-scheme: light;
+  --color-base-200: #F3F4F6;
+  --color-base-100: #FFFFFF;
+  --color-base-300: #E5E7EB;
+  --color-base-content: #111827;
+  --color-primary: #1D4ED8;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #1D4ED8;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: #1D4ED8;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #111827;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #1D4ED8;
+  --color-info-content: #FFFFFF;
+  --color-success: #15803D;
+  --color-success-content: #FFFFFF;
+  --color-warning: #B45309;
+  --color-warning-content: #FFFFFF;
+  --color-error: #B91C1C;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+}
+
+@layer components {
+  .sticky-left {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--color-base-100);
+  }
+
+  thead .sticky-left {
+    z-index: 2;
+    background-color: var(--color-base-200);
+  }
+
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--color-base-200);
+  }
+
+  thead .sticky-left.sticky-top {
+    z-index: 3;
+  }
+}
