@@ -39,19 +39,19 @@ export function ClassManager({ schoolYears, classes, students, repos, onManageSt
       {!canCreate ? (
         <EmptyState title="Créez d'abord une année scolaire" description="Une classe appartient à une année scolaire." />
       ) : classes.length === 0 ? (
-        <p className="text-sm text-base-content/70">Aucune classe pour le moment.</p>
+        <p className="text-center text-sm text-base-content/70 sm:text-left">Aucune classe pour le moment.</p>
       ) : (
         <ul className="divide-y divide-base-300">
           {classes.map((classGroup) => {
             const year = schoolYears.find((item) => item.id === classGroup.year_id);
             const count = students.filter((student) => student.class_id === classGroup.id).length;
             return (
-              <li key={classGroup.id} className="flex items-center justify-between gap-3 py-3">
+              <li key={classGroup.id} className="flex flex-col items-stretch gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-semibold">{classGroup.name}</p>
                   <p className="text-xs text-base-content/70">{year?.label ?? 'Année inconnue'} · {count} élève(s)</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex justify-center gap-2 sm:justify-start">
                   <Button size="sm" variant="outline" aria-label={`Gérer les élèves de ${classGroup.name}`} onClick={() => onManageStudents(classGroup.id)}>
                     <Users className="size-4" aria-hidden="true" /> Élèves
                   </Button>

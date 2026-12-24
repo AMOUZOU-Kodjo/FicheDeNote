@@ -17,7 +17,7 @@ export const Button = forwardRef(function Button(
     <button
       ref={ref}
       type={type}
-      className={`btn min-h-11 ${VARIANTS[variant] ?? ''} ${sizing} ${className}`}
+      className={`btn min-h-11 gap-2 whitespace-nowrap rounded-field ${VARIANTS[variant] ?? ''} ${sizing} ${className}`}
       {...props}
     >
       {children}

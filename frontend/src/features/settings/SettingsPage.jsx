@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { Input } from '../../components/Input.jsx';
@@ -41,17 +42,13 @@ export function SettingsPage() {
         </Card>
 
         <Card title="Données locales" description="Aucune donnée n'est envoyée tant que la synchronisation n'est pas activée.">
-          <p className="text-sm text-base-content/80">
+          <p className="text-center text-sm text-base-content/80 sm:text-left">
             {pendingCount ?? 0} changement{pendingCount === 1 ? '' : 's'} en attente de synchronisation.
           </p>
-          <div className="mt-4">
-            <button
-              type="button"
-              className="link link-error text-sm"
-              onClick={() => setConfirmReset(true)}
-            >
+          <div className="mt-4 flex justify-center sm:justify-start">
+            <Button variant="error" onClick={() => setConfirmReset(true)}>
               Réinitialiser toutes les données locales
-            </button>
+            </Button>
           </div>
         </Card>
       </div>

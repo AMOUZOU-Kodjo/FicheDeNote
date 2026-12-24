@@ -96,7 +96,7 @@ export function ResultsPage() {
               <DataTable columns={columns} rows={sheet.rows} rowKey={(row) => row.student_id} emptyLabel="Aucun élève dans cette classe." />
 
               <Card title="Statistiques">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
                   <span className="badge badge-neutral">Plus forte {formatScore(sheet.statistics.highest)}</span>
                   <span className="badge badge-neutral">Plus faible {formatScore(sheet.statistics.lowest)}</span>
                   {sheet.statistics.brackets.map((bracket) => (
@@ -115,7 +115,7 @@ export function ResultsPage() {
                   </ul>
                 )}
                 {sheet.diagnostics.length > 0 && (
-                  <p className="mt-4 text-sm text-warning" role="status">
+                  <p className="mt-4 text-center text-sm text-warning sm:text-left" role="status">
                     {sheet.diagnostics.length} anomalie(s) de saisie signalée(s) dans les notes.
                   </p>
                 )}

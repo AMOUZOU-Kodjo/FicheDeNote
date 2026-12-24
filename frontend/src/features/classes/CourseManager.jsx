@@ -62,13 +62,13 @@ export function CourseManager({ classes, subjects, courses, repos }) {
         </>
       }
     >
-      {courses.length === 0 && <p className="text-sm text-base-content/70">Aucun cours configuré.</p>}
+      {courses.length === 0 && <p className="text-center text-sm text-base-content/70 sm:text-left">Aucun cours configuré.</p>}
       <ul className="divide-y divide-base-300">
         {courses.map((course) => {
           const classGroup = classes.find((item) => item.id === course.class_id);
           const subject = subjects.find((item) => item.id === course.subject_id);
           return (
-            <li key={course.id} className="flex items-center justify-between gap-3 py-3">
+            <li key={course.id} className="flex flex-col items-stretch gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-semibold">{classGroup?.name ?? 'Classe ?'} — {subject?.name ?? 'Matière ?'}</p>
                 <p className="text-xs text-base-content/70">Coefficient {course.coefficient}</p>

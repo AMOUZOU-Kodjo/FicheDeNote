@@ -3,7 +3,7 @@ import { CheckCircle2, HardDrive, Hourglass } from 'lucide-react';
 /** État local visible en permanence ; la synchronisation serveur arrive aux jalons M4/M5. */
 export function SyncBadge({ pendingCount = 0, online = true }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="status" aria-live="polite">
+    <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end" role="status" aria-live="polite">
       <span className="badge gap-1 border-base-300 bg-base-100 text-base-content">
         <HardDrive className="size-4 text-success" aria-hidden="true" />
         Enregistré sur l'appareil

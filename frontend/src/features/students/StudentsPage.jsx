@@ -93,7 +93,7 @@ export function StudentsPage() {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <div className="flex gap-1">
+        <div className="flex justify-center gap-1 sm:justify-start">
           <Button size="sm" variant="ghost" aria-label={`Modifier ${row.last_name}`} onClick={() => openEdit(row)}>
             <Pencil className="size-4" aria-hidden="true" />
           </Button>
@@ -125,23 +125,23 @@ export function StudentsPage() {
               <Select
                 name="class_id"
                 label="Classe"
-                className="w-48"
+                className="w-full sm:w-48"
                 value={classId}
                 onChange={(event) => updateProfile({ lastSelection: { ...profile.lastSelection, classId: event.target.value } })}
                 options={classes.map((item) => ({ value: item.id, label: item.name }))}
               />
-              <Button onClick={openNew} className="self-end">
+              <Button onClick={openNew} className="w-full self-end sm:w-auto">
                 <Plus className="size-4" aria-hidden="true" /> Élève
               </Button>
             </>
           }
         >
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-56 flex-1">
+          <div className="mb-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:min-w-56 sm:flex-1">
               <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-base-content/60" aria-hidden="true" />
               <Input name="search" aria-label="Rechercher un élève" className="pl-10" placeholder="Rechercher un élève" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center justify-center gap-2 text-sm sm:justify-start">
               <input type="checkbox" className="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
               Afficher les archivés
             </label>

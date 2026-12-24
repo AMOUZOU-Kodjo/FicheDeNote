@@ -44,7 +44,7 @@ export function DashboardPage() {
           </div>
 
           <Card title="Accès rapide" className="mt-6">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
               {resumeCourse && (
                 <Button onClick={() => navigate(`/grades${resumeParams}`)}>
                   <ClipboardList className="size-5" aria-hidden="true" />
@@ -73,7 +73,7 @@ export function DashboardPage() {
                   <BookOpen className="size-4 text-primary" aria-hidden="true" /> {courses.length} cours configuré(s)
                 </li>
               </ul>
-              <div className="mt-3 flex flex-wrap gap-4">
+              <div className="mt-3 flex flex-wrap justify-center gap-4 sm:justify-start">
                 <Link to="/classes" className="link link-primary text-sm">
                   Gérer les classes et matières
                 </Link>
