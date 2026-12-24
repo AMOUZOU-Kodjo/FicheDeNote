@@ -70,8 +70,7 @@ export function Sidebar({ sidebar }) {
   if (!mobileOpen) return null;
   return (
     <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="flex-1 bg-base-content/40" onClick={closeMobile} aria-hidden="true" />
-      <aside className="flex h-full w-72 flex-col border-l border-base-300 bg-base-100">
+      <aside className="flex h-full w-72 max-w-[85vw] shrink-0 flex-col border-r border-base-300 bg-base-100">
         <div className="flex items-center justify-between border-b border-base-300 p-2">
           <span className="px-2 font-bold text-primary">Carnet de notes</span>
           <Button
@@ -87,6 +86,7 @@ export function Sidebar({ sidebar }) {
         </div>
         <MenuItems onSelect={closeMobile} />
       </aside>
+      <div className="flex-1 bg-base-content/40" onClick={closeMobile} aria-hidden="true" />
     </div>
   );
 }
