@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import regularFontUrl from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400Regular.ttf?url';
 import boldFontUrl from '@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf?url';
-import { FLAG_LABELS, formatRank, formatScore } from '../config/labels.js';
+import { ASSESSMENT_TYPE_LABELS, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../config/labels.js';
 import { EXPORT_THEME, rgb } from './theme.js';
 import { DEFAULT_TEMPLATE, normalizeTemplate, templateColumns } from './template.js';
 import { documentFilename, saveBlob } from './download.js';
@@ -10,7 +10,18 @@ import { documentFilename, saveBlob } from './download.js';
 const FONT_NAME = 'NotoSans';
 const MARGIN = 14;
 
-export function cellText(row, key) {
+export function cellText(row, key, assessment = null) {
+  if (key.startsWith('assessment:')) {
+    const grade = row.grades?.[assessment?.id];
+    if (!grade) return '—';
+    if (grade.status && grade.status !== 'present') {
+      if (grade.status === 'absent_unjustified') return '00,00';
+      if (grade.status === 'absent_justified') return GRADE_STATUS_LABELS.absent_justified;
+      if (grade.status === 'exempt') return GRADE_STATUS_LABELS.exempt;
+    }
+    if (grade.raw === null || grade.raw === undefined) return '—';
+    return formatScore(grade.raw);
+  }
   switch (key) {
     case 'rank':
       return formatRank(row.rank, row.mention);
@@ -29,6 +40,25 @@ export function cellText(row, key) {
     default:
       return '';
   }
+}
+
+export function assessmentLabel(assessment) {
+  const name = (assessment.label || ASSESSMENT_TYPE_LABELS[assessment.type] || 'Évaluation').trim();
+  return `${name}\n/${assessment.max_score}`;
+}
+
+export function buildDocumentColumns(model, assessments = []) {
+  const columns = templateColumns(model);
+  if (!model.show_assessments) return columns;
+  const nameIndex = columns.findIndex((column) => column.key === 'name');
+  const insertAt = nameIndex >= 0 ? nameIndex + 1 : 0;
+  const assessmentColumns = assessments.map((assessment) => ({
+    key: `assessment:${assessment.id}`,
+    assessment,
+    label: assessmentLabel(assessment),
+    numeric: true,
+  }));
+  return [...columns.slice(0, insertAt), ...assessmentColumns, ...columns.slice(insertAt)];
 }
 
 async function arrayBufferToBase64(buffer) {
@@ -165,7 +195,7 @@ export async function buildPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEMP
   doc.setProperties({ title: `Fiche ${[meta.class_name, meta.subject_name].filter(Boolean).join(' - ')}` });
   await embedUnicodeFonts(doc, fetchFont);
 
-  const columns = templateColumns(model);
+  const columns = buildDocumentColumns(model, meta.assessments ?? []);
   const width = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const startY = 34;
@@ -174,7 +204,7 @@ export async function buildPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEMP
     startY,
     margin: { top: startY, bottom: 20, left: MARGIN, right: MARGIN },
     head: [columns.map((column) => column.label)],
-    body: sheet.rows.map((row) => columns.map((column) => cellText(row, column.key))),
+    body: sheet.rows.map((row) => columns.map((column) => cellText(row, column.key, column.assessment))),
     theme: 'grid',
     styles: {
       font: FONT_NAME,
@@ -194,7 +224,11 @@ export async function buildPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEMP
     columnStyles: Object.fromEntries(
       columns.map((column) => [
         column.key,
-        { halign: column.numeric ? 'right' : column.key === 'rank' ? 'center' : 'left' },
+        {
+          halign: column.numeric ? 'right' : column.key === 'rank' ? 'center' : 'left',
+          cellWidth: column.key === 'name' ? 42 : column.key.startsWith('assessment:') ? 16 : 'auto',
+          overflow: 'linebreak',
+        },
       ]),
     ),
     didDrawPage: () => drawPageHeader(doc, meta, model),

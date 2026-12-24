@@ -16,6 +16,7 @@ export const DEFAULT_TEMPLATE = Object.freeze({
   header: Object.freeze({ school: '', motto: '', mentions: '', logo: null }),
   columns: Object.freeze(Object.fromEntries(TEMPLATE_COLUMNS.map((column) => [column.key, column.label]))),
   visible_columns: Object.freeze([...TEMPLATE_COLUMN_KEYS]),
+  show_assessments: true,
   show_statistics: true,
   signatures: Object.freeze(['Le professeur', 'Le chef d’établissement']),
 });
@@ -39,7 +40,7 @@ function shortString(value, label, max = 120) {
 }
 
 export function normalizeTemplate(input = {}) {
-  assertKeys(input, ['header', 'columns', 'visible_columns', 'show_statistics', 'signatures'], 'template');
+  assertKeys(input, ['header', 'columns', 'visible_columns', 'show_assessments', 'show_statistics', 'signatures'], 'template');
   const rawHeader = input.header ?? {};
   assertKeys(rawHeader, ['school', 'motto', 'mentions', 'logo'], 'header');
   const logo = rawHeader.logo ?? null;
@@ -71,6 +72,11 @@ export function normalizeTemplate(input = {}) {
   }
   const visible_columns = TEMPLATE_COLUMN_KEYS.filter((key) => rawVisible.includes(key));
 
+  if (typeof (input.show_assessments ?? true) !== 'boolean') {
+    throw new Error('Invalid show_assessments: expected boolean');
+  }
+  const show_assessments = input.show_assessments ?? true;
+
   if (typeof (input.show_statistics ?? true) !== 'boolean') {
     throw new Error('Invalid show_statistics: expected boolean');
   }
@@ -82,7 +88,7 @@ export function normalizeTemplate(input = {}) {
   }
   const signatures = rawSignatures.map((entry) => shortString(entry, 'signature', 80));
 
-  return { header, columns, visible_columns, show_statistics, signatures };
+  return { header, columns, visible_columns, show_assessments, show_statistics, signatures };
 }
 
 export function exportTemplateJson(template) {

@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import { EXPORT_THEME, argb } from './theme.js';
-import { DEFAULT_TEMPLATE, normalizeTemplate, templateColumns } from './template.js';
-import { cellText } from './pdf.js';
+import { DEFAULT_TEMPLATE, normalizeTemplate } from './template.js';
+import { buildDocumentColumns, cellText } from './pdf.js';
 import { documentFilename, saveBlob } from './download.js';
 
 const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -24,7 +24,7 @@ function styleHeaderRow(row) {
 /** Construit le classeur : feuille des notes et feuille des statistiques. */
 export function buildPeriodWorkbook({ sheet, meta = {}, template = DEFAULT_TEMPLATE }) {
   const model = normalizeTemplate(template);
-  const columns = templateColumns(model);
+  const columns = buildDocumentColumns(model, meta.assessments ?? []);
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Carnet de notes';
   workbook.created = new Date();
@@ -48,9 +48,18 @@ export function buildPeriodWorkbook({ sheet, meta = {}, template = DEFAULT_TEMPL
   styleHeaderRow(header);
 
   for (const row of sheet.rows) {
-    const values = columns.map((column) =>
-      column.numeric ? (row[column.key] ?? null) : cellText(row, column.key),
-    );
+    const values = columns.map((column) => {
+      if (column.key.startsWith('assessment:')) {
+        const grade = row.grades?.[column.assessment?.id];
+        if (!grade) return null;
+        if (grade.status && grade.status !== 'present') {
+          if (grade.status === 'absent_unjustified') return 0;
+          return cellText(row, column.key, column.assessment);
+        }
+        return grade.raw === null || grade.raw === undefined ? null : Number(grade.raw);
+      }
+      return column.numeric ? (row[column.key] ?? null) : cellText(row, column.key, column.assessment);
+    });
     const excelRow = notes.addRow(values);
     excelRow.height = 20;
     excelRow.eachCell((cell, index) => {
@@ -65,7 +74,8 @@ export function buildPeriodWorkbook({ sheet, meta = {}, template = DEFAULT_TEMPL
   }
 
   columns.forEach((column, index) => {
-    notes.getColumn(index + 1).width = column.key === 'name' ? 32 : column.key === 'flags' ? 24 : 14;
+    const width = column.key === 'name' ? 32 : column.key === 'flags' ? 24 : column.key.startsWith('assessment:') ? 12 : 14;
+    notes.getColumn(index + 1).width = width;
   });
 
   if (sheet.diagnostics.length > 0) {

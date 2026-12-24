@@ -113,6 +113,11 @@ export function TemplateEditor({ template, onSave }) {
 
       <div className="mt-5 space-y-2">
         <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" className="checkbox checkbox-sm" checked={draft.show_assessments}
+            onChange={(event) => setDraft((current) => ({ ...current, show_assessments: event.target.checked }))} />
+          <span>Afficher les notes par évaluation sur la fiche</span>
+        </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" className="checkbox checkbox-sm" checked={draft.show_statistics}
             onChange={(event) => setDraft((current) => ({ ...current, show_statistics: event.target.checked }))} />
           <span>Afficher les statistiques sur la fiche PDF</span>

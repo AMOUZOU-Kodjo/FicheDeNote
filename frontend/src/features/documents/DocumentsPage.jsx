@@ -46,6 +46,11 @@ export function DocumentsPage() {
     [course, period, classId, courseId, periodId, students, assessments, grades],
   );
 
+  const selectedAssessments = assessments
+    .filter((item) => item.course_id === courseId && item.period_id === periodId)
+    .slice()
+    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || ''));
+
   const meta = {
     class_name: classGroup?.name ?? '',
     subject_name: subject?.name ?? '',
@@ -53,6 +58,7 @@ export function DocumentsPage() {
     year_label: year?.label ?? '',
     coefficient: sheet?.coefficient ?? course?.coefficient ?? 1,
     establishment: profile.establishment ?? '',
+    assessments: selectedAssessments,
   };
 
   async function handleExport(kind) {
