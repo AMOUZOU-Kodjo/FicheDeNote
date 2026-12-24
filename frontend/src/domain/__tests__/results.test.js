@@ -36,6 +36,48 @@ describe('computePeriodSheet — formule par défaut', () => {
     expect(row.provisoire).toBe(false);
   });
 
+  it('valide le tableau de référence (ex æquo et absence non justifiée)', () => {
+    // Élève | I1 | I2                  | Devoir | Compo | Moyenne | Total | Rang
+    // A     | 14 | 16                  | 13     | 15    | 14,50   | 58    | 1er
+    // B     | 10 | 12                  | 12     | 10,5  | 11,00   | 44    | 2e ex
+    // C     | 10 | 12                  | 12     | 10,5  | 11,00   | 44    | 2e ex
+    // D     | 8  | absent non justifié | 9      | 7     | 6,75    | 27    | 4e
+    const students = [
+      makeStudent('A', 'A', 'A'),
+      makeStudent('B', 'B', 'B'),
+      makeStudent('C', 'C', 'C'),
+      makeStudent('D', 'D', 'D'),
+    ];
+    const assessments = [
+      makeAssessment('i1', 'interrogation'),
+      makeAssessment('i2', 'interrogation'),
+      makeAssessment('d1', 'devoir'),
+      makeAssessment('c1', 'composition'),
+    ];
+    const grades = [
+      makeGrade('i1', 'A', 14), makeGrade('i2', 'A', 16), makeGrade('d1', 'A', 13), makeGrade('c1', 'A', 15),
+      makeGrade('i1', 'B', 10), makeGrade('i2', 'B', 12), makeGrade('d1', 'B', 12), makeGrade('c1', 'B', 10.5),
+      makeGrade('i1', 'C', 10), makeGrade('i2', 'C', 12), makeGrade('d1', 'C', 12), makeGrade('c1', 'C', 10.5),
+      makeGrade('i1', 'D', 8),
+      makeGrade('i2', 'D', null, GRADE_STATUSES.ABSENT_UNJUSTIFIED),
+      makeGrade('d1', 'D', 9), makeGrade('c1', 'D', 7),
+    ];
+
+    const sheet = sheetFor(students, assessments, grades);
+    expect(
+      sheet.rows.map(({ student_id, moyenne, total, rank, mention }) => [
+        student_id, moyenne, total, rank, mention,
+      ]),
+    ).toEqual([
+      ['A', 14.5, 58, 1, ''],
+      ['B', 11, 44, 2, 'ex'],
+      ['C', 11, 44, 2, 'ex'],
+      ['D', 6.75, 27, 4, ''],
+    ]);
+    expect(sheet.rows[3].categories.interrogation).toBe(4); // (8 + 0) / 2
+    expect(sheet.rows[3].mc).toBe(6.5);
+  });
+
   it('utilise l’autre catégorie quand MI ou MD est vide et moyenne les compositions multiples', () => {
     const students = [makeStudent('s1', 'Aka', 'Koffi'), makeStudent('s2', 'Bedi', 'Ama')];
     const assessments = [
@@ -252,6 +294,25 @@ describe('computePeriodSheet — arrondis et appréciations', () => {
     expect(row.moyenne).toBe(12.51);
     // Total part de la moyenne arrondie : 12,51 × 3 = 37,53 (et non 12,505 × 3 = 37,515 → 37,52)
     expect(row.total).toBe(37.53);
+  });
+
+  it('arrondit 12,625 à 12,63 (interrogation 13, devoir 12,5, compo 12,5)', () => {
+    const students = [makeStudent('s1', 'Doe', 'Jean')];
+    const assessments = [
+      makeAssessment('i1', 'interrogation'),
+      makeAssessment('d1', 'devoir'),
+      makeAssessment('c1', 'composition'),
+    ];
+    const grades = [
+      makeGrade('i1', 's1', 13),
+      makeGrade('d1', 's1', 12.5),
+      makeGrade('c1', 's1', 12.5),
+    ];
+
+    const row = sheetFor(students, assessments, grades).rows[0];
+    expect(row.mc).toBe(12.75);
+    expect(row.moyenne_exacte).toBeCloseTo(12.625, 10);
+    expect(row.moyenne).toBe(12.63);
   });
 
   it('calcule l’appréciation sur la moyenne arrondie', () => {

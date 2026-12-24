@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decimalAverage, parseGradeValue, round2, toDecimal } from './decimal.js';
+import { decimalAverage, parseGradeValue, round2, toDecimal } from '../decimal.js';
 
 describe('decimal helpers', () => {
   it('accepte nombres, points et virgules décimales', () => {

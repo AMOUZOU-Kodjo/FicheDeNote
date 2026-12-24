@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GRADE_STATUSES } from './constants.js';
-import { resolveGrade, scaleTo20 } from './grades.js';
-import { makeAssessment, makeGrade } from './__tests__/fixtures.js';
+import { GRADE_STATUSES } from '../constants.js';
+import { resolveGrade, scaleTo20 } from '../grades.js';
+import { makeAssessment, makeGrade } from './fixtures.js';
 
 describe('resolveGrade', () => {
   const assessment = makeAssessment('a1', 'interrogation', { max_score: 20 });
