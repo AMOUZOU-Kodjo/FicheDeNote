@@ -133,5 +133,71 @@ export function buildPeriodWorkbook({ sheet, meta = {}, template = DEFAULT_TEMPL
 export async function exportPeriodExcel({ sheet, meta = {}, template = DEFAULT_TEMPLATE }) {
   const workbook = buildPeriodWorkbook({ sheet, meta, template });
   const buffer = await workbook.xlsx.writeBuffer();
-  saveBlob(new Blob([buffer], { type: MIME_XLSX }), documentFilename(meta, 'xlsx'));
+  saveBlob(new Blob([buffer], { type: MIME_XLSX }), documentFilename({ ...meta, prefix: 'fiche-notes' }, 'xlsx'));
+}
+
+export function buildAnnualWorkbook({ annual, meta = {}, template = DEFAULT_TEMPLATE }) {
+  const model = normalizeTemplate(template);
+  const workbook = new ExcelJS.Workbook();
+  const ws = workbook.addWorksheet('Récapitulatif annuel', { views: [{ state: 'frozen', ySplit: 4 }] });
+  ws.addRow([model.header.school || meta.establishment || 'Carnet de notes']);
+  ws.addRow([[meta.class_name, meta.subject_name, 'Récapitulatif annuel'].filter(Boolean).join(' — ')]);
+  ws.addRow([meta.year_label ?? '']);
+  ws.addRow([]);
+  const periods = annual?.periods ?? [];
+  const header = ws.addRow(['Rang', 'Élève', ...periods.map((p) => `P${p.order}`), 'Moyenne annuelle', 'Appréciation', 'Mention']);
+  styleHeaderRow(header);
+  for (const row of annual?.result?.rows ?? []) {
+    const r = ws.addRow([row.rank ? `${row.rank}${row.rank===1?'er':'e'}${row.mention ? ' '+row.mention : ''}` : 'Non classé', `${row.last_name} ${row.first_names}`.trim(), ...periods.map((p)=> row.averages?.[p.id] ?? null), row.moyenne, row.appreciation ?? '—', row.incomplete ? 'Incomplète' : '']);
+    r.eachCell((cell, idx) => { cell.alignment = { vertical:'middle', horizontal: idx<=2 ? (idx===1?'center':'left') : (idx <= 2+periods.length+1 ? 'right':'left') }; if (typeof cell.value === 'number') cell.numFmt='0.00'; });
+  }
+  ws.getColumn(1).width=10; ws.getColumn(2).width=32;
+  return workbook;
+}
+
+export async function exportAnnualExcel(payload) {
+  const workbook = buildAnnualWorkbook(payload);
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveBlob(new Blob([buffer], { type: MIME_XLSX }), documentFilename({ ...payload.meta, prefix: 'recap-annuel' }, 'xlsx'));
+}
+
+export function buildStudentWorkbook({ annual, sheet, student, meta = {}, template = DEFAULT_TEMPLATE }) {
+  const model = normalizeTemplate(template);
+  const workbook = new ExcelJS.Workbook();
+  const ws = workbook.addWorksheet('Relevé individuel');
+  ws.addRow([model.header.school || meta.establishment || 'Carnet de notes']);
+  ws.addRow([`Relevé individuel — ${student?.last_name ?? ''} ${student?.first_names ?? ''}`.trim()]);
+  ws.addRow([[meta.class_name, meta.subject_name, meta.year_label].filter(Boolean).join(' — ')]);
+  ws.addRow([]);
+  const head = ws.addRow(['Période','Moyenne','Rang','Appréciation']); styleHeaderRow(head);
+  const periods = annual?.periods ?? [];
+  for (const p of periods) {
+    const periodSheet = annual?.sheets?.find((s)=>s.period_id===p.id);
+    const row = periodSheet?.rows?.find((r)=>r.student_id===student?.id);
+    ws.addRow([`Période ${p.order}`, row?.moyenne ?? null, row ? (row.rank ? `${row.rank}${row.rank===1?'er':'e'}${row.mention?' '+row.mention:''}`:'Non classé') : '—', row?.appreciation ?? '—']);
+  }
+  const annualRow = annual?.result?.rows?.find((r)=>r.student_id===student?.id);
+  ws.addRow(['Annuel', annualRow?.moyenne ?? null, annualRow?.rank ? `${annualRow.rank}${annualRow.rank===1?'er':'e'}${annualRow.mention?' '+annualRow.mention:''}` : 'Non classé', annualRow?.appreciation ?? '—']);
+  ws.getColumn(1).width=18; ws.getColumn(2).width=12; ws.getColumn(3).width=14; ws.getColumn(4).width=20;
+  return workbook;
+}
+
+export async function exportStudentExcel(payload) {
+  const workbook = buildStudentWorkbook(payload);
+  const buffer = await workbook.xlsx.writeBuffer();
+  const student = payload.student;
+  saveBlob(new Blob([buffer], { type: MIME_XLSX }), documentFilename({ ...payload.meta, prefix: 'releve-individuel', student_name: `${student?.last_name ?? ''}-${student?.first_names ?? ''}` }, 'xlsx'));
+}
+
+export async function exportStatisticsExcel({ sheet, annual, meta = {}, template = DEFAULT_TEMPLATE }) {
+  const workbook = buildPeriodWorkbook({ sheet, meta, template });
+  if (annual?.result?.statistics) {
+    const ws = workbook.addWorksheet('Synthèse annuelle');
+    const s = annual.result.statistics;
+    ws.addRow(['Synthèse annuelle']).getCell(1).font={name:'Noto Sans',bold:true,size:12,color:{argb:argb(EXPORT_THEME.primary)}};
+    [['Effectif',s.effectif],['Évalués',s.evalues],['Moyenne annuelle',s.class_average],['Plus forte',s.highest],['Plus faible',s.lowest],['≥ 10',s.count_ge_10]].forEach(([k,v])=>{ const r=ws.addRow([k,v]); if(typeof v==='number') r.getCell(2).numFmt='0.00'; });
+    ws.getColumn(1).width=24; ws.getColumn(2).width=14;
+  }
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveBlob(new Blob([buffer], { type: MIME_XLSX }), documentFilename({ ...meta, prefix: 'rapport-statistique' }, 'xlsx'));
 }

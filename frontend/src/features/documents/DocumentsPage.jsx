@@ -9,15 +9,22 @@ import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
 import { formatScore } from '../../config/labels.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { computePeriodSheet } from '../../domain/index.js';
-import { exportPeriodExcel } from '../../exports/excel.js';
-import { exportPeriodPdf } from '../../exports/pdf.js';
+import { computeAnnualResults, computePeriodSheet, sortStudents } from '../../domain/index.js';
+import { exportAnnualExcel, exportPeriodExcel, exportStatisticsExcel, exportStudentExcel } from '../../exports/excel.js';
+import { exportAnnualPdf, exportPeriodPdf, exportStatisticsPdf, exportStudentPdf } from '../../exports/pdf.js';
 import { DEFAULT_TEMPLATE } from '../../exports/template.js';
 import { loadTemplate, saveTemplate } from '../../exports/templateStore.js';
 import { useLocalData } from '../../hooks/useLocalData.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
 import { TemplateEditor } from './TemplateEditor.jsx';
+
+const DOC_TYPES = [
+  { value: 'period-sheet', label: 'Fiche de notes (classe / matière / période)' },
+  { value: 'annual-summary', label: 'Récapitulatif annuel (classe / matière)' },
+  { value: 'student-report', label: 'Relevé individuel (élève)' },
+  { value: 'statistics-report', label: 'Rapport statistique' },
+];
 
 export function DocumentsPage() {
   const data = useLocalData();
@@ -26,30 +33,55 @@ export function DocumentsPage() {
   const navigate = useNavigate();
   const showToast = useToast();
   const [busy, setBusy] = useState(null);
+  const [docType, setDocType] = useState('period-sheet');
   const selection = usePeriodSelection(data);
   const { classGroup, year, yearPeriods, classCourses, classId, courseId, periodId, course, period, subject, select } = selection;
 
   const stored = useLiveQuery(() => loadTemplate(repos), [repos], { row: null, template: DEFAULT_TEMPLATE });
   const template = stored?.template ?? DEFAULT_TEMPLATE;
 
+  const classStudents = useMemo(
+    () => sortStudents(students.filter((item) => item.class_id === classId && item.status !== 'archived')),
+    [students, classId],
+  );
+  const studentId = classStudents.some((s) => s.id === (profile.lastSaisie?.studentId))
+    ? profile.lastSaisie.studentId
+    : classStudents[0]?.id;
+  const student = classStudents.find((item) => item.id === studentId);
+
+  const selectedAssessments = useMemo(
+    () => assessments
+      .filter((item) => item.course_id === courseId && item.period_id === periodId)
+      .slice()
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '')),
+    [assessments, courseId, periodId],
+  );
+
   const sheet = useMemo(
     () =>
-      courseId && periodId
+      course && period
         ? computePeriodSheet({
             course,
             period,
-            students: students.filter((item) => item.class_id === classId && item.status !== 'archived'),
-            assessments: assessments.filter((item) => item.course_id === courseId && item.period_id === periodId),
+            students: classStudents,
+            assessments: selectedAssessments,
             grades,
           })
         : null,
-    [course, period, classId, courseId, periodId, students, assessments, grades],
+    [course, period, classStudents, selectedAssessments, grades],
   );
 
-  const selectedAssessments = assessments
-    .filter((item) => item.course_id === courseId && item.period_id === periodId)
-    .slice()
-    .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || ''));
+  const annual = useMemo(() => {
+    if (!course || yearPeriods.length === 0) return null;
+    const sheets = yearPeriods.map((p) => computePeriodSheet({
+      course,
+      period: p,
+      students: classStudents,
+      assessments: assessments.filter((a) => a.course_id === courseId && a.period_id === p.id),
+      grades,
+    }));
+    return { result: computeAnnualResults({ course, periods: yearPeriods, sheets }), sheets, periods: yearPeriods };
+  }, [course, courseId, yearPeriods, classStudents, assessments, grades]);
 
   const meta = {
     class_name: classGroup?.name ?? '',
@@ -61,13 +93,28 @@ export function DocumentsPage() {
     assessments: selectedAssessments,
   };
 
+  const needsPeriod = docType !== 'annual-summary';
+  const needsStudent = docType === 'student-report';
+  const canExport = Boolean(course && classGroup)
+    && (!needsPeriod || Boolean(period && sheet))
+    && (!needsStudent || Boolean(student))
+    && (docType !== 'annual-summary' || Boolean(annual));
+
   async function handleExport(kind) {
-    if (!sheet) return;
+    if (!canExport) return;
     setBusy(kind);
     try {
-      if (kind === 'pdf') await exportPeriodPdf({ sheet, meta, template });
-      else await exportPeriodExcel({ sheet, meta, template });
-      showToast(kind === 'pdf' ? 'Fiche PDF enregistrée sur l’appareil.' : 'Classeur Excel enregistré sur l’appareil.');
+      const payload = { sheet, annual, meta, template, student, yearPeriods };
+      if (docType === 'period-sheet') {
+        if (kind === 'pdf') await exportPeriodPdf(payload); else await exportPeriodExcel(payload);
+      } else if (docType === 'annual-summary') {
+        if (kind === 'pdf') await exportAnnualPdf(payload); else await exportAnnualExcel(payload);
+      } else if (docType === 'student-report') {
+        if (kind === 'pdf') await exportStudentPdf(payload); else await exportStudentExcel(payload);
+      } else {
+        if (kind === 'pdf') await exportStatisticsPdf(payload); else await exportStatisticsExcel(payload);
+      }
+      showToast(kind === 'pdf' ? 'Document PDF enregistré sur l’appareil.' : 'Classeur Excel enregistré sur l’appareil.');
     } catch (cause) {
       showToast(`Export impossible : ${cause.message}`, 'error');
     } finally {
@@ -77,19 +124,22 @@ export function DocumentsPage() {
 
   return (
     <>
-      <PageHeader title="Documents" subtitle="Fiches PDF et classeurs Excel générés sur l’appareil, sans réseau." />
+      <PageHeader title="Documents" subtitle="Fiches et rapports générés sur l’appareil, sans réseau." />
       {classes.length === 0 || classCourses.length === 0 || yearPeriods.length === 0 ? (
         <EmptyState
           icon={FileText}
           title="Préparez une classe, un cours et une période"
-          description="Les fiches se construisent à partir des notes saisies et du même moteur de calcul."
+          description="Les documents se construisent à partir des notes saisies et du même moteur de calcul."
           actionLabel="Configurer une classe et un cours"
           onAction={() => navigate('/classes')}
         />
       ) : (
         <div className="space-y-6">
           <Card>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Select name="doc_type" label="Document" value={docType}
+                onChange={(event) => setDocType(event.target.value)}
+                options={DOC_TYPES} />
               <Select name="class_id" label="Classe" value={classId}
                 onChange={(event) => select({ classId: event.target.value, courseId: null })}
                 options={classes.map((item) => ({ value: item.id, label: item.name }))} />
@@ -99,21 +149,28 @@ export function DocumentsPage() {
                   value: item.id,
                   label: subjects.find((s) => s.id === item.subject_id)?.name ?? 'Matière',
                 }))} />
-              <Select name="period_id" label="Période" value={periodId ?? ''}
-                onChange={(event) => select({ periodId: event.target.value })}
-                options={yearPeriods.map((item) => ({ value: item.id, label: `Période ${item.order}` }))} />
+              {needsPeriod && (
+                <Select name="period_id" label="Période" value={periodId ?? ''}
+                  onChange={(event) => select({ periodId: event.target.value })}
+                  options={yearPeriods.map((item) => ({ value: item.id, label: `Période ${item.order}` }))} />
+              )}
+              {needsStudent && (
+                <Select name="student_id" label="Élève" value={studentId ?? ''}
+                  onChange={(event) => select({ studentId: event.target.value })}
+                  options={classStudents.map((item) => ({ value: item.id, label: `${item.last_name} ${item.first_names}` }))} />
+              )}
             </div>
           </Card>
 
-          <Card title="Fiche de notes" description={sheet
-            ? `${meta.class_name} — ${meta.subject_name} · Période ${meta.period_order} · ${sheet.statistics.effectif} élève(s) · moyenne de classe ${formatScore(sheet.statistics.class_average)}`
-            : 'Aucune fiche disponible.'}>
+          <Card title="Exporter" description={sheet
+            ? `${meta.class_name} — ${meta.subject_name} · ${needsPeriod ? `Période ${meta.period_order} · ` : ''}${sheet.statistics.effectif} élève(s) · moyenne de classe ${formatScore(sheet.statistics.class_average)}`
+            : 'Aucun document disponible.'}>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => handleExport('pdf')} disabled={!sheet || busy !== null}>
+              <Button onClick={() => handleExport('pdf')} disabled={!canExport || busy !== null}>
                 <FileText className="size-4" aria-hidden="true" />
-                {busy === 'pdf' ? 'Génération…' : 'Télécharger la fiche PDF'}
+                {busy === 'pdf' ? 'Génération…' : 'Télécharger le PDF'}
               </Button>
-              <Button variant="outline" onClick={() => handleExport('excel')} disabled={!sheet || busy !== null}>
+              <Button variant="outline" onClick={() => handleExport('excel')} disabled={!canExport || busy !== null}>
                 <FileSpreadsheet className="size-4" aria-hidden="true" />
                 {busy === 'excel' ? 'Génération…' : 'Télécharger le classeur Excel'}
               </Button>

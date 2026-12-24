@@ -11,7 +11,7 @@ export function saveBlob(blob, filename) {
 }
 
 export function documentFilename(meta, extension) {
-  const parts = [meta.class_name, meta.subject_name, `periode-${meta.period_order}`]
+  const parts = [meta.prefix, meta.class_name, meta.subject_name, meta.period_order ? `periode-${meta.period_order}` : null, meta.student_name]
     .filter((part) => part !== null && part !== undefined && String(part).trim() !== '')
     .map((part) =>
       String(part)
