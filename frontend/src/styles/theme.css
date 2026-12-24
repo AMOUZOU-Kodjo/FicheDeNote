@@ -1,5 +1,15 @@
 /* Seule source de couleurs : thème DaisyUI (SKILL.md §12). */
 @import "tailwindcss";
+@import "@fontsource/quicksand/400.css";
+@import "@fontsource/quicksand/500.css";
+@import "@fontsource/quicksand/600.css";
+@import "@fontsource/quicksand/700.css";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, "Noto Sans", sans-serif;
+  --default-font-family: var(--font-sans);
+}
+
 @plugin "daisyui" {
   themes: carnet --default;
 }

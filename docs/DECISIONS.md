@@ -23,6 +23,7 @@ Principe : ne pas inventer de règle scolaire. Toute règle par défaut issue de
 | 2026-12-24 | Écriture atomique | Chaque création, modification ou suppression logique écrit l'entité et son opération `outbox` (`status: pending`) dans une seule transaction Dexie. `version` reste `null` localement jusqu'à l'attribution par le serveur en M4/M5. | Issu de `SKILL.md` §5 et §7 |
 | 2026-12-24 | Clé d'une note | `grade.id` est un UUID v5 déterministe du couple `(assessment_id, student_id)` : deux appareils produisent la même clé pour la même note. | Issu de `SKILL.md` §5 |
 | 2026-12-24 | Annulation locale | L'annulation après une action réenregistre l'état précédent avec une nouvelle opération `outbox` ; l'historique n'est jamais effacé. La suppression définitive de la base locale demande une confirmation explicite dans Paramètres. | Retenu |
+| 2026-12-24 | Police de l'interface | `Quicksand` (demande « Quickland » corrigée après confirmation) embarquée localement via `@fontsource/quicksand` (400/500/600/700), définie comme `--font-sans` / `--default-font-family` dans `src/styles/theme.css`. Aucun appel à Google Fonts : l'affichage reste hors ligne ; repli sur `Noto Sans` / police système pour les caractères absents de Quicksand. | Retenu |
 
 ## Questions ouvertes à confirmer avec les enseignants
 
