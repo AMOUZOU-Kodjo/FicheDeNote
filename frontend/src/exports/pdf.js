@@ -294,7 +294,11 @@ export async function buildAnnualPdf({ annual, meta = {}, template = DEFAULT_TEM
   const body = (annual?.result?.rows ?? []).map((row) => [
     formatRank(row.rank, row.mention),
     `${row.last_name} ${row.first_names}`.trim(),
-    ...periods.map((p) => formatScore(row.averages?.[p.id] ?? null)),
+    ...periods.map((p) => {
+      const periodSheet = annual?.sheets?.find((s) => s.period_id === p.id);
+      const periodRow = periodSheet?.rows?.find((r) => r.student_id === row.student_id);
+      return formatScore(periodRow?.moyenne ?? null);
+    }),
     formatScore(row.moyenne),
     row.appreciation ?? '—',
     row.incomplete ? 'Incomplète' : '—',

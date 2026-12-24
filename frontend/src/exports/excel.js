@@ -148,7 +148,12 @@ export function buildAnnualWorkbook({ annual, meta = {}, template = DEFAULT_TEMP
   const header = ws.addRow(['Rang', 'Élève', ...periods.map((p) => `P${p.order}`), 'Moyenne annuelle', 'Appréciation', 'Mention']);
   styleHeaderRow(header);
   for (const row of annual?.result?.rows ?? []) {
-    const r = ws.addRow([row.rank ? `${row.rank}${row.rank===1?'er':'e'}${row.mention ? ' '+row.mention : ''}` : 'Non classé', `${row.last_name} ${row.first_names}`.trim(), ...periods.map((p)=> row.averages?.[p.id] ?? null), row.moyenne, row.appreciation ?? '—', row.incomplete ? 'Incomplète' : '']);
+    const periodValues = periods.map((p) => {
+      const periodSheet = annual?.sheets?.find((s) => s.period_id === p.id);
+      const periodRow = periodSheet?.rows?.find((r) => r.student_id === row.student_id);
+      return periodRow?.moyenne ?? null;
+    });
+    const r = ws.addRow([row.rank ? `${row.rank}${row.rank===1?'er':'e'}${row.mention ? ' '+row.mention : ''}` : 'Non classé', `${row.last_name} ${row.first_names}`.trim(), ...periodValues, row.moyenne, row.appreciation ?? '—', row.incomplete ? 'Incomplète' : '']);
     r.eachCell((cell, idx) => { cell.alignment = { vertical:'middle', horizontal: idx<=2 ? (idx===1?'center':'left') : (idx <= 2+periods.length+1 ? 'right':'left') }; if (typeof cell.value === 'number') cell.numFmt='0.00'; });
   }
   ws.getColumn(1).width=10; ws.getColumn(2).width=32;
