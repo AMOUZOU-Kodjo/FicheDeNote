@@ -1,0 +1,28 @@
+# Décisions
+
+Ce fichier consigne les règles retenues et les questions ouvertes du projet.
+Principe : ne pas inventer de règle scolaire. Toute règle par défaut issue de `SKILL.md` et non encore confirmée est appliquée provisoirement et signalée ci-dessous.
+
+## Règles et choix
+
+| Date | Sujet | Décision | Statut |
+|---|---|---|---|
+| 2026-12-24 | Périmètre M1 | Moteur de calcul pur dans `frontend/src/domain/` (fonctions sans React ni Dexie), testé avec Vitest. Aucune interface, base locale, API ou export dans ce jalon. | Retenu |
+| 2026-12-24 | Arrondi | Précision conservée pendant tout le calcul (`decimal.js-light`) ; la moyenne finale est arrondie au plus proche à 2 décimales (5 vers le haut). `Total`, rang, appréciation et moyenne annuelle partent de cette valeur arrondie. | Issu de `SKILL.md` §6 |
+| 2026-12-24 | Poids des périodes | `weight = 1` par défaut lorsqu'une période n'indique pas de poids ; moyenne annuelle pondérée sur les seules périodes disponibles pour l'élève, avec mention `incomplete`. | Issu de `SKILL.md` §6 |
+| 2026-12-24 | Classement | Méthode « 1, 2, 2, 4 » sur les moyennes arrondies, mention `ex` en cas d'égalité, non classés en fin de liste sans rang ; tri alphabétique `Intl.Collator('fr')` sur nom puis prénoms. | Issu de `SKILL.md` §6 |
+| 2026-12-24 | Appréciations | ≥16 Très bien ; ≥14 Bien ; ≥12 Assez bien ; ≥10 Passable ; ≥8 Insuffisant ; <8 Faible, calculées sur la moyenne arrondie. | Issu de `SKILL.md` §6 |
+| 2026-12-24 | Statistiques | `évalués` = élèves ayant une moyenne ; `non_classés` = les autres ; `effectif = évalués + non_classés`. `taux_ge_10` est un pourcentage (0–100) arrondi à 2 décimales. | Précision d'implémentation |
+| 2026-12-24 | « Non classé » et « incomplet » | Les deux mentions sont indépendantes : une absence justifiée ou une dispense à la composition rend l'élève « non classé » sans rendre sa fiche « incomplète » si les autres cases sont renseignées. | Précision d'implémentation |
+| 2026-12-24 | Saisie numérique | Le moteur accepte nombres et chaînes numériques avec virgule ou point décimal ; une cellule vide est exclue et signale la fiche `incomplete` ; une valeur non numérique est exclue et signalée dans les diagnostics. Une évaluation sans aucune note saisie pour la classe n'est pas traitée comme une case vide (fiche `provisoire` si c'est la composition). | Issu de `SKILL.md` §6 + §12 |
+| 2026-12-24 | Notes hors barème | Une note < 0 ou > `max_score` est signalée dans les diagnostics (`out_of_range`) mais reste incluse dans le calcul, sans règle d'exclusion inventée. | À confirmer |
+| 2026-12-24 | Moyenne de classe sans MI ni MD | Si un élève n'a aucune note d'interrogation ni de devoir mais une composition, `Moy = Compo` (symétrique à la règle « si une catégorie est vide, l'autre ») et la fiche est signalée `incomplete`. | À confirmer |
+| 2026-12-24 | `course.formula` | Le jalon M1 n'implémente que la formule par défaut ; toute autre valeur lève une erreur explicite plutôt que de calculer silencieusement une règle non définie. Le format des formules personnalisées reste à spécifier. | À confirmer |
+| 2026-12-24 | Secrets | Aucun fichier `.env` contenant des secrets n'est lu ni créé ; les motifs `.env` et `.env.*` sont ignorés par Git. | Retenu |
+
+## Questions ouvertes à confirmer avec les enseignants
+
+1. **Composition absente justifiée ou dispense** : `SKILL.md` §6 propose « non classé » pour un élève sans note à la composition pour absence justifiée ou dispense. Comportement implémenté par défaut en M1 ; confirmation à recueillir.
+2. **Formule personnalisable** (`course.formula`) : quel format et quelles règles les enseignants doivent-ils pouvoir exprimer ?
+3. **Note hors barème** : exclure, bloquer la saisie ou ramener au barème ?
+4. **Absence d'interrogation et de devoir** pour un élève : confirmer `Moy = Compo` avec signalement `incomplete`.
