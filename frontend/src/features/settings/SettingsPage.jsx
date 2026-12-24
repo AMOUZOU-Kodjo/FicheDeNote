@@ -7,6 +7,7 @@ import { Input } from '../../components/Input.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getRepositories } from '../../db/repositories.js';
+import { BackupPanel } from '../documents/BackupPanel.jsx';
 import { useAutoSave } from '../../hooks/useAutoSave.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 
@@ -45,12 +46,17 @@ export function SettingsPage() {
           <p className="text-sm text-base-content/80">
             {pendingCount ?? 0} changement{pendingCount === 1 ? '' : 's'} en attente de synchronisation.
           </p>
+          <p className="mt-2 text-sm text-base-content/70">
+            L’application, les polices et les documents sont installés sur l’appareil : tout fonctionne en mode avion.
+          </p>
           <div className="mt-4">
             <Button variant="error" className="w-full sm:w-auto" onClick={() => setConfirmReset(true)}>
               Réinitialiser toutes les données locales
             </Button>
           </div>
         </Card>
+
+        <BackupPanel repos={repos} />
       </div>
 
       <ConfirmDialog

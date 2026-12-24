@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GRADE_STATUSES, computePeriodSheet } from '../../domain/index.js';
 import { createDatabase } from '../database.js';
@@ -163,5 +164,32 @@ describe('stockage local Dexie', () => {
       ['D', 6.75, 27, 4, ''],
     ]);
     expect(await loaded.pendingOutboxCount()).toBe(28);
+  });
+
+  it('migre une base v1 vers v2 sans perdre les données existantes', async () => {
+    const teacherId = 'teacher-m2-migration';
+    const legacy = new Dexie(`carnet-notes-${teacherId}`);
+    legacy.version(1).stores({
+      school_year: 'id, teacher_id',
+      period: 'id, year_id, teacher_id',
+      class_group: 'id, year_id, teacher_id',
+      subject: 'id, teacher_id',
+      course: 'id, class_id, subject_id, teacher_id',
+      student: 'id, class_id, teacher_id',
+      assessment: 'id, course_id, period_id, teacher_id',
+      grade: 'id, assessment_id, student_id, teacher_id, [assessment_id+student_id]',
+      template: 'id, teacher_id',
+      outbox: '++op_seq, op_id, entity, entity_id, status, created_at',
+      meta: 'key',
+    });
+    await legacy.open();
+    await legacy.table('student').put({ id: 's-legacy', teacher_id: teacherId, last_name: 'Awa' });
+    await legacy.table('template').put({ id: 't-legacy', teacher_id: teacherId, name: 'defaut', settings: {} });
+    await legacy.close();
+
+    const upgraded = openDb(teacherId);
+    const repos = createRepositories(upgraded);
+    expect((await repos.student.get('s-legacy')).last_name).toBe('Awa');
+    expect(await upgraded.template.where('name').equals('defaut').count()).toBe(1);
   });
 });

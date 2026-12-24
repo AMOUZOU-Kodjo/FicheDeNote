@@ -28,6 +28,10 @@ export function createDatabase(teacherId) {
     outbox: '++op_seq, op_id, entity, entity_id, status, created_at',
     meta: 'key',
   });
+  // Migration v2 : index sur le nom du modèle (les données v1 sont conservées telles quelles).
+  db.version(2).stores({
+    template: 'id, teacher_id, name',
+  });
   db.teacherId = teacherId;
   return db;
 }

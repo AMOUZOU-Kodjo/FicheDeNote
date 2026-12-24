@@ -9,21 +9,15 @@ import { StatCard } from '../../components/StatCard.jsx';
 import { FLAG_LABELS, formatRank, formatScore } from '../../config/labels.js';
 import { computePeriodSheet } from '../../domain/index.js';
 import { useLocalData } from '../../hooks/useLocalData.js';
-import { useLocalProfile } from '../../hooks/useLocalProfile.js';
+import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
 
 export function ResultsPage() {
-  const { schoolYears, periods, classes, subjects, courses, students, assessments, grades } = useLocalData();
-  const [profile, updateProfile] = useLocalProfile();
+  const data = useLocalData();
+  const { schoolYears, periods, classes, subjects, courses, students, assessments, grades } = data;
   const navigate = useNavigate();
-  const saved = profile.lastSaisie ?? {};
-
-  const classId = classes.some((c) => c.id === saved.classId) ? saved.classId : classes[0]?.id;
-  const classGroup = classes.find((c) => c.id === classId);
-  const year = schoolYears.find((y) => y.id === classGroup?.year_id);
-  const yearPeriods = periods.filter((p) => p.year_id === year?.id).sort((a, b) => a.order - b.order);
-  const classCourses = courses.filter((c) => c.class_id === classId);
-  const courseId = classCourses.some((c) => c.id === saved.courseId) ? saved.courseId : classCourses[0]?.id;
-  const periodId = yearPeriods.some((p) => p.id === saved.periodId) ? saved.periodId : yearPeriods[0]?.id;
+  const {
+    classGroup, yearPeriods, classCourses, classId, courseId, periodId, select,
+  } = usePeriodSelection(data);
 
   const sheet = useMemo(
     () =>
@@ -38,10 +32,6 @@ export function ResultsPage() {
         : null,
     [courseId, periodId, classId, classCourses, yearPeriods, students, assessments, grades],
   );
-
-  function select(patch) {
-    updateProfile({ lastSaisie: { ...saved, ...patch } });
-  }
 
   const columns = [
     { key: 'rank', label: 'Rang', render: (row) => formatRank(row.rank, row.mention) },
