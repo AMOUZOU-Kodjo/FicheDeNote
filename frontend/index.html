@@ -3,11 +3,44 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1D4ED8" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Carnet de notes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Favicons : navigateurs, iPhone/iPad et Android -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
     <meta name="description" content="Carnet de notes hors ligne pour enseignants : classes, élèves, notes, moyennes, statistiques et fiches PDF/Excel." />
     <title>Tableau de bord | Carnet de notes</title>
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Carnet de notes" />
+    <meta property="og:locale" content="fr_TG" />
+    <meta property="og:url" content="https://mesnotes.pages.dev/" />
+    <meta property="og:title" content="Tableau de bord | Carnet de notes" />
+    <meta property="og:description" content="Carnet de notes hors ligne pour enseignants : classes, élèves, notes, moyennes, statistiques et fiches PDF/Excel." />
+    <meta property="og:image" content="https://mesnotes.pages.dev/og-image.png" />
+    <meta property="og:image:secure_url" content="https://mesnotes.pages.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Carnet de notes : aperçu de l’application hors ligne pour enseignants" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tableau de bord | Carnet de notes" />
+    <meta name="twitter:description" content="Carnet de notes hors ligne pour enseignants : classes, élèves, notes, moyennes, statistiques et fiches PDF/Excel." />
+    <meta name="twitter:image" content="https://mesnotes.pages.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="Carnet de notes : aperçu de l’application hors ligne pour enseignants" />
   </head>
   <body class="bg-base-200 text-base-content">
     <div id="root"></div>

@@ -32,11 +32,11 @@
   --color-neutral-content: #FFFFFF;
   --color-info: #1D4ED8;
   --color-info-content: #FFFFFF;
-  --color-success: #15803D;
+  --color-success: #166534;
   --color-success-content: #FFFFFF;
-  --color-warning: #B45309;
+  --color-warning: #9A3412;
   --color-warning-content: #FFFFFF;
-  --color-error: #B91C1C;
+  --color-error: #991B1B;
   --color-error-content: #FFFFFF;
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
@@ -69,4 +69,53 @@
   thead .sticky-left.sticky-top {
     z-index: 3;
   }
+
+  /* Boutons désactivés : lisibles malgré l'état inactif (WCAG AA), avec curseur adapté. */
+
+  /* Tableaux légal/comparatifs : cartes empilées sous 640 px, sans défilement horizontal. */
+  @media (max-width: 639px) {
+    .legal-table thead {
+      display: none;
+    }
+
+    .legal-table,
+    .legal-table tbody,
+    .legal-table tr,
+    .legal-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .legal-table tr {
+      border-bottom: 1px solid var(--color-base-300);
+      padding: 0.75rem 1rem;
+    }
+
+    .legal-table tr:last-child {
+      border-bottom: 0;
+    }
+
+    .legal-table td {
+      border: 0;
+      padding: 0.25rem 0;
+    }
+
+    .legal-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-base-content);
+      opacity: 0.7;
+    }
+  }
+}
+
+
+/* Boutons désactivés : contraste lisible (WCAG AA) — placé hors @layer pour primer sur DaisyUI. */
+.btn:is(.btn-disabled, :disabled, [disabled], [aria-disabled="true"]) {
+  --btn-fg: var(--color-base-content);
+  color: var(--color-base-content) !important;
+  opacity: 0.95;
 }

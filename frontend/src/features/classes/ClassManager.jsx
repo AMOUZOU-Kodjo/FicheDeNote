@@ -49,7 +49,7 @@ export function ClassManager({ activeYear, classes, students, courses, repos, on
                   </span>
                   <div>
                     <p className="text-sm font-bold text-base-content">{classGroup.name}</p>
-                    <p className="mt-0.5 text-xs text-base-content/60">
+                    <p className="mt-0.5 text-xs text-base-content/70">
                       {studentCount} élève{studentCount > 1 ? 's' : ''} · {courseCount} cours
                     </p>
                   </div>
@@ -66,7 +66,7 @@ export function ClassManager({ activeYear, classes, students, courses, repos, on
                   <Button
                     size="xs"
                     variant="ghost"
-                    className="text-error/70 hover:text-error"
+                    className="text-error hover:text-error"
                     aria-label={`Supprimer ${classGroup.name}`}
                     onClick={() => setToDelete(classGroup)}
                   >
@@ -82,7 +82,7 @@ export function ClassManager({ activeYear, classes, students, courses, repos, on
       <Modal open={open} title="Nouvelle classe" onClose={() => setOpen(false)}
         footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="class-form">Créer la classe</Button></>}>
         <form id="class-form" onSubmit={save} className="space-y-4">
-          <p className="text-xs text-base-content/60">Année scolaire : <span className="font-semibold text-base-content">{activeYear.label}</span></p>
+          <p className="text-xs text-base-content/70">Année scolaire : <span className="font-semibold text-base-content">{activeYear.label}</span></p>
           <Input name="name" label="Nom de la classe" value={name} onChange={(e) => setName(e.target.value)} placeholder="6e A" required />
         </form>
       </Modal>

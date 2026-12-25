@@ -1,4 +1,4 @@
-import { BookOpenCheck, ChevronRight, RefreshCw } from 'lucide-react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '../components/Button.jsx';
 import { SyncBadge } from '../components/SyncBadge.jsx';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
@@ -30,9 +30,13 @@ export function Topbar({
         </Button>
       )}
       <span className="flex items-center gap-2 font-bold text-base-content lg:hidden">
-        <span className="flex size-8 items-center justify-center rounded-field bg-primary text-primary-content">
-          <BookOpenCheck className="size-4" aria-hidden="true" />
-        </span>
+        <img
+          src="/icons/icon.svg"
+          alt="Logo du Carnet de notes"
+          width="32"
+          height="32"
+          className="size-8 shrink-0 rounded-field"
+        />
         Carnet de notes
       </span>
       <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -49,7 +53,7 @@ export function Topbar({
         <Button
           variant="outline"
           size="sm"
-          className="border-primary/40 text-primary hover:bg-primary/10"
+          className="min-w-11 border-primary/40 text-primary hover:bg-primary/10"
           onClick={onSync}
           disabled={syncing}
           aria-label="Synchroniser maintenant"

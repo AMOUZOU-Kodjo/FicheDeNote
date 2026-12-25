@@ -35,7 +35,7 @@ export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYe
           </span>
           <div>
             <h2 className="text-base font-bold text-base-content">Année scolaire active</h2>
-            <p className="text-xs text-base-content/60">Toutes les sections ci-dessous s’appliquent à cette année.</p>
+            <p className="text-xs text-base-content/70">Toutes les sections ci-dessous s’appliquent à cette année.</p>
           </div>
         </div>
         <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
@@ -77,7 +77,7 @@ export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYe
                   <Button
                     size="xs"
                     variant="ghost"
-                    className="text-error/70 hover:text-error"
+                    className="text-error hover:text-error"
                     aria-label={`Supprimer l’année ${year.label}`}
                     title="Supprimer cette année"
                     onClick={() => setToDelete(year)}

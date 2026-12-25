@@ -50,6 +50,7 @@ export function Sidebar({ sidebar }) {
         }`}
       >
         <div className={`flex items-center border-b border-base-300 p-2 ${desktopOpen ? 'justify-between' : 'justify-center'}`}>
+          <img src="/icons/icon.svg" alt="" width="32" height="32" className="size-8 shrink-0 rounded-field" />
           {desktopOpen && <span className="px-2 font-bold text-primary">Carnet de notes</span>}
           <Button
             variant="ghost"
@@ -72,7 +73,10 @@ export function Sidebar({ sidebar }) {
     <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       <aside className="flex h-full w-72 max-w-[85vw] shrink-0 flex-col border-r border-base-300 bg-base-100">
         <div className="flex items-center justify-between border-b border-base-300 p-2">
-          <span className="px-2 font-bold text-primary">Carnet de notes</span>
+          <div className="flex items-center gap-2">
+            <img src="/icons/icon.svg" alt="" width="32" height="32" className="size-8 shrink-0 rounded-field" />
+            <span className="px-2 font-bold text-primary">Carnet de notes</span>
+          </div>
           <Button
             variant="ghost"
             size="sm"

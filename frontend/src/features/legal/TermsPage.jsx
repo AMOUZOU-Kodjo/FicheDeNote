@@ -47,12 +47,12 @@ export function TermsPage() {
             Ces conditions ont été rédigées pour « Carnet de notes », édité par {SITE_PUBLISHER_NAME}. Elles peuvent
             être amenées à évoluer : la version en vigueur, datée, est toujours celle publiée sur cette page. Pour toute
             question ou demande, écrivez à{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>. Ce document ne
+            <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>. Ce document ne
             constitue pas un avis juridique.
           </p>
           <nav aria-label="Sections des conditions générales" className="mt-4 flex flex-wrap gap-2">
             {SECTIONS.map(({ id, label }) => (
-              <a key={id} href={`#${id}`} className="link link-primary text-sm">{label}</a>
+              <a key={id} href={`#${id}`} className="link link-primary inline-flex min-h-11 items-center px-2 text-sm">{label}</a>
             ))}
           </nav>
         </Card>
@@ -67,11 +67,11 @@ export function TermsPage() {
               <span className="font-medium text-base-content">Éditeur du Service :</span> M. {SITE_PUBLISHER_NAME},{' '}
               {SITE_PUBLISHER_ROLE.toLowerCase()}, agissant à titre personnel. Les communications écrites relatives au
               Service (questions, demandes d’accès, de rectification ou de suppression) s’adressent à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
             </p>
             <p>
               <span className="font-medium text-base-content">Le Service :</span> l’application web installable
-              « Carnet de notes » accessible à <a href={SITE_PUBLIC_URL} className="link link-primary">{SITE_PUBLIC_URL}</a>{' '}
+              « Carnet de notes » accessible à <a href={SITE_PUBLIC_URL} className="link link-primary inline-block break-all py-[13px]">{SITE_PUBLIC_URL}</a>{' '}
               (ou toute adresse publique qui lui serait substituée), ainsi que son API de synchronisation et ses
               documents associés.
             </p>
@@ -136,7 +136,7 @@ export function TermsPage() {
             <p>
               L’Utilisateur est responsable de la confidentialité de son mot de passe et de son appareil. Il doit
               signaler sans délai toute perte, vol ou utilisation non autorisée de son compte à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
             </p>
           </div>
         </Card>
@@ -251,7 +251,7 @@ export function TermsPage() {
             <p>
               Le mode hors ligne et la sauvegarde fichier permettent de continuer à travailler sans réseau. L’Éditeur
               s’efforce de rétablir le service en cas d’incident signalé à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
             </p>
             <p>
               L’Éditeur ne garantit pas que les documents produits soient acceptés par une administration ou un
@@ -293,7 +293,7 @@ export function TermsPage() {
           <div className="space-y-3 text-sm text-base-content/80">
             <p>
               Le traitement des données personnelles est décrit dans la{' '}
-              <Link to="/politique-de-confidentialite" className="link link-primary">
+              <Link to="/politique-de-confidentialite" className="link link-primary inline-block py-[13px]">
                 politique de confidentialité
               </Link>{' '}
               : données collectées, finalités, cookies et stockage local, durées de conservation et contact.
@@ -301,7 +301,7 @@ export function TermsPage() {
             <p>
               L’Utilisateur peut effacer immédiatement les données présentes sur son appareil depuis Paramètres.
               La suppression définitive du compte et des données synchronisées côté serveur est aujourd’hui traitée
-              manuellement sur demande à <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a> :
+              manuellement sur demande à <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a> :
               indiquez l’adresse e-mail du compte concerné (ou le nom de l’établissement si vous n’avez pas créé de
               compte, et votre qualité). Un accusé de réception est envoyé, puis la suppression est confirmée par e-mail
               dans un délai raisonnable, en principe sous {TERMS_DELETION_DAYS} jours. Les demandes concernant un élève
@@ -325,7 +325,7 @@ export function TermsPage() {
               En cas d’usage abusif, frauduleux ou contraire aux présentes conditions, l’Éditeur peut suspendre un
               compte. La suspension est notifiée à l’adresse e-mail du compte, avec indication du motif ; l’Utilisateur
               peut contester cette décision ou demander la suppression de ses données en écrivant à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
             </p>
             <p>
               Si l’Éditeur décidait d’arrêter définitivement le Service, un préavis d’au moins {TERMS_NOTICE_DAYS} jours
@@ -363,7 +363,7 @@ export function TermsPage() {
             </p>
             <p>
               Éditeur : {SITE_PUBLISHER_NAME} ({SITE_PUBLISHER_ROLE}). Contact :{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary">{CONTACT_EMAIL}</a>. Les demandes et
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>. Les demandes et
               signalements reçoivent une réponse dans un délai raisonnable, en principe sous {TERMS_RESPONSE_DAYS} jours.
             </p>
           </div>

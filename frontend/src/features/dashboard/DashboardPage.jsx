@@ -108,7 +108,7 @@ export function DashboardPage() {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold">{label}</span>
-                    <span className={`block text-xs font-normal ${primary ? 'text-primary-content/80' : 'text-base-content/60'}`}>
+                    <span className={`block text-xs font-normal ${primary ? 'text-primary-content/80' : 'text-base-content/70'}`}>
                       {hint}
                     </span>
                   </span>

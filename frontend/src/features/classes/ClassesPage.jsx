@@ -78,7 +78,7 @@ export function ClassesPage() {
                   {steps.map((step, index) => (
                     <li key={step.label} className="flex items-center gap-2 rounded-field border border-base-300 bg-base-100 px-3 py-2 text-sm">
                       <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        step.done ? 'bg-success text-success-content' : 'bg-base-200 text-base-content/60'
+                        step.done ? 'bg-success text-success-content' : 'bg-base-200 text-base-content/70'
                       }`}>
                         {step.done ? <Check className="size-3.5" aria-hidden="true" /> : index + 1}
                       </span>
@@ -86,7 +86,7 @@ export function ClassesPage() {
                         <span className={`block truncate font-semibold ${step.done ? 'text-base-content' : 'text-primary'}`}>
                           {step.label}
                         </span>
-                        {!step.done && <span className="block truncate text-xs text-base-content/60">{step.hint}</span>}
+                        {!step.done && <span className="block truncate text-xs text-base-content/70">{step.hint}</span>}
                       </span>
                     </li>
                   ))}

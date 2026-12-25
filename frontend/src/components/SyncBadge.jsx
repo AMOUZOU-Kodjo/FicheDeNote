@@ -61,7 +61,7 @@ export function SyncBadge({
         </Button>
       )}
       {!syncing && !error && online && pendingCount === 0 && conflictCount === 0 && rejectedCount === 0 && (
-        <span className="badge badge-sm gap-1 border-base-300 bg-base-100 text-base-content/60">
+        <span className="badge badge-sm gap-1 border-base-300 bg-base-100 text-base-content/70">
           <CheckCircle2 className="size-3.5 text-success" aria-hidden="true" />
           <span className="hidden sm:inline">Aucun changement en attente</span>
         </span>

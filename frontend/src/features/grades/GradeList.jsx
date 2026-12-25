@@ -39,7 +39,7 @@ export function GradeList({ students, assessment, gradesByKey, onGradeChange, di
                 onClick={() => setIndex(studentIndex)}
               >
                 <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-                  active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60'
+                  active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/70'
                 }`}>
                   <UserRound className="size-4" aria-hidden="true" />
                 </span>
@@ -48,7 +48,7 @@ export function GradeList({ students, assessment, gradesByKey, onGradeChange, di
                     {student.last_name} {student.first_names}
                   </span>
                   {student.number != null && (
-                    <span className="block text-xs text-base-content/60">N° {student.number}</span>
+                    <span className="block text-xs text-base-content/70">N° {student.number}</span>
                   )}
                 </span>
               </button>

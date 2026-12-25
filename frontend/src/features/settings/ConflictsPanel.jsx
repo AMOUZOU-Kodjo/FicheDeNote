@@ -95,11 +95,11 @@ export function ConflictsPanel() {
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   <div className="rounded-field border border-base-300 bg-base-200/40 p-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-base-content/60">Ma version (appareil)</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-base-content/70">Ma version (appareil)</p>
                     <p className="mt-1 text-sm font-semibold text-base-content">{displayValue(conflict.local_data, conflict.entity)}</p>
                   </div>
                   <div className="rounded-field border border-base-300 bg-base-200/40 p-3">
-                    <p className="text-xs font-medium uppercase tracking-wide text-base-content/60">Version serveur</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-base-content/70">Version serveur</p>
                     <p className="mt-1 text-sm font-semibold text-base-content">{displayValue(conflict.server_data, conflict.entity)}</p>
                   </div>
                 </div>

@@ -14,7 +14,7 @@ import {
 } from '../../exports/template.js';
 
 function SectionTitle({ children }) {
-  return <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/60">{children}</p>;
+  return <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/70">{children}</p>;
 }
 
 const DEFAULT_NEW_SIGNATURE = DEFAULT_SIGNATURES[2];
@@ -134,7 +134,7 @@ export function TemplateEditor({ template, onSave, establishment = '', context =
           </div>
 
           <div className="mt-4 rounded-box border border-base-300 bg-base-200/40 p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/60">Aperçu de l’en-tête (A4 portrait)</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">Aperçu de l’en-tête (A4 portrait)</p>
             <div className="rounded-field border-t-4 border-primary bg-base-100 p-3 shadow-sm">
               <p className="text-base font-bold text-primary">{headerPreview.school}</p>
               <p className="mt-0.5 text-xs text-base-content/70">
@@ -162,7 +162,7 @@ export function TemplateEditor({ template, onSave, establishment = '', context =
                   <label className="flex min-h-8 flex-1 items-center gap-2 text-sm font-medium">
                     <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={visible}
                       onChange={() => toggleColumn(column.key)} />
-                    <span className={visible ? 'text-base-content' : 'text-base-content/50'}>{column.label}</span>
+                    <span className={visible ? 'text-base-content' : 'text-base-content/70'}>{column.label}</span>
                   </label>
                   {visible && (
                     <Input name={`label-${column.key}`} aria-label={`Libellé ${column.label}`}
@@ -194,7 +194,7 @@ export function TemplateEditor({ template, onSave, establishment = '', context =
               </label>
             ))}
           </div>
-          <p className="mt-2 text-xs text-base-content/60">Le classeur Excel contient toujours la feuille des statistiques.</p>
+          <p className="mt-2 text-xs text-base-content/70">Le classeur Excel contient toujours la feuille des statistiques.</p>
         </section>
 
         <section>

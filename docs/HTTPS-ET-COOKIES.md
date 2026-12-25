@@ -49,3 +49,11 @@ Depuis le navigateur : le cadenas doit être présent sur toutes les pages et au
 - 9 titres uniques, tous < 60 caractères ; 9 descriptions toutes < 155 caractères, décrivant précisément chaque page.
 - `frontend/index.html` porte les valeurs par défaut pour le premier affichage avant l’hydratation React.
 - Un test vérifie l’unicité et les limites de longueur de toutes les entrées.
+
+## 5. Aperçu social, favicons, sitemap et accessibilité
+- **Open Graph et Twitter Card** : balises statiques dans `frontend/index.html` et mises à jour à chaque route par `usePageMeta.js` (titre, description, `og:url`, image 1200 × 630, `twitter:card=summary_large_image`). Image d’aperçu : `frontend/public/og-image.png`, dérivée du logo `frontend/public/icons/icon.svg`.
+- **Favicons** générés depuis le même logo : `favicon.ico` (16/32/48), `favicon-16x16.png`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png` (180 × 180, iPhone/iPad) et `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` (Android/PWA). Déclarés dans `index.html` et le manifeste ; précachés par le service worker.
+- **Sitemap et robots** : `frontend/public/sitemap.xml` liste les 9 routes publiques en `https://mesnotes.pages.dev` ; `frontend/public/robots.txt` contient `Allow: /` et `Sitemap: https://mesnotes.pages.dev/sitemap.xml`. Aucun `Disallow` ni `X-Robots-Tag` : aucune page importante n’est bloquée. `_redirects` (`/* /index.html 200`) ne s’applique qu’aux chemins sans fichier statique, donc `robots.txt`, `sitemap.xml` et les icônes sont servis directement.
+- **Textes alternatifs** : les icônes décoratives `lucide` sont `aria-hidden="true"` ; le logo porte `alt="Logo du Carnet de notes"` dans la barre supérieure et `alt=""` dans la barre latérale où le texte « Carnet de notes » l’accompagne.
+- **Contraste WCAG AA** : jetons `success #166534`, `warning #9A3412`, `error #991B1B`, textes secondaires à au moins 70 % d’opacité, boutons désactivés lisibles ; vérifié par `src/__tests__/contrast.test.js` et par mesure navigateur sur les 9 pages.
+- **375 px** : aucun défilement horizontal, textes ≥ 12 px, cibles tactiles ≥ 44 × 44 px, menu mobile et tableaux légales en cartes empilées ; vérifié par mesure navigateur sur les 9 pages.

@@ -49,7 +49,7 @@ export function CookieConsentBanner() {
             Seuls le stockage strictement nécessaire au fonctionnement (session, données locales hors ligne et mémorisation
             de votre choix) est utilisé, sans consentement requis. Si des traceurs optionnels étaient ajoutés plus tard,
             ils ne seraient activés qu’après votre accord.{' '}
-            <Link to="/politique-de-confidentialite" className="link link-primary">
+            <Link to="/politique-de-confidentialite" className="link link-primary inline-flex min-h-11 items-center">
               En savoir plus
             </Link>
             .

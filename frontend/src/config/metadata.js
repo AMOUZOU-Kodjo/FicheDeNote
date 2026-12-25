@@ -1,4 +1,8 @@
+import { SITE_PUBLIC_URL } from './legal.js';
+
 /** Titre unique (< 60 caractères) et description meta (< 155 caractères) par page. */
+export const SOCIAL_IMAGE_URL = `${SITE_PUBLIC_URL}/og-image.png`;
+
 export const PAGE_METADATA = Object.freeze({
   '/': {
     title: 'Tableau de bord | Carnet de notes',

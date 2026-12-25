@@ -40,13 +40,13 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, o
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="whitespace-nowrap text-xs font-bold text-base-content">
                     {assessment.label}
-                    <span className="ml-1 font-normal text-base-content/50">/{assessment.max_score}</span>
+                    <span className="ml-1 font-normal text-base-content/70">/{assessment.max_score}</span>
                   </span>
                   {onDeleteAssessment && (
                     <Button
                       size="xs"
                       variant="ghost"
-                      className="text-error/60 hover:text-error"
+                      className="text-error hover:text-error"
                       aria-label={`Supprimer l’évaluation ${assessment.label}`}
                       title="Supprimer cette évaluation"
                       disabled={disabled}
@@ -71,7 +71,7 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, o
                   <span className="whitespace-nowrap text-sm text-base-content">
                     {student.last_name} {student.first_names}
                     {student.number != null && (
-                      <span className="ml-1.5 text-xs font-normal text-base-content/50">#{student.number}</span>
+                      <span className="ml-1.5 text-xs font-normal text-base-content/70">#{student.number}</span>
                     )}
                   </span>
                 </div>

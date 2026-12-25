@@ -97,7 +97,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
               handleValue('');
             }
           }}
-          className={`input input-bordered h-9 w-16 min-h-0 bg-base-100 px-1.5 text-center text-sm font-semibold tabular-nums text-base-content placeholder:font-normal placeholder:text-base-content/30 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+          className={`input input-bordered h-11 w-16 min-h-0 bg-base-100 px-1.5 text-center text-sm font-semibold tabular-nums text-base-content placeholder:font-normal placeholder:text-base-content/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:h-9 ${
             outOfRange || invalid ? 'input-error' : ''
           }`}
         />
@@ -111,7 +111,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
           title={currentOption.label}
           disabled={disabled}
           onClick={openMenu}
-          className={`h-9 min-h-0 rounded-field border px-2 text-xs font-bold ${
+          className={`h-11 min-h-0 rounded-field border px-2 text-xs font-bold sm:h-9 ${
             STATUS_CLASS[status] ?? 'bg-base-200 text-base-content'
           }`}
         >
@@ -129,7 +129,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
           title="Changer le statut (absence, dispense)"
           disabled={disabled}
           onClick={openMenu}
-          className="flex size-7 shrink-0 items-center justify-center rounded-field text-base-content/40 opacity-70 transition-opacity hover:bg-base-200 hover:text-primary focus:opacity-100 sm:opacity-0 sm:group-hover/cell:opacity-100"
+          className="flex size-11 shrink-0 items-center justify-center rounded-field text-base-content/70 transition-opacity hover:bg-base-200 hover:text-primary sm:size-8 sm:opacity-0 sm:group-hover/cell:opacity-100 sm:focus-visible:opacity-100"
         >
           <MoreHorizontal className="size-4" aria-hidden="true" />
         </button>
@@ -138,7 +138,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
       {(outOfRange || invalid) && (
         <span
           role="alert"
-          className="absolute top-full left-0 z-10 mt-0.5 whitespace-nowrap rounded-field bg-error/10 px-1.5 py-0.5 text-[10px] font-semibold text-error"
+          className="absolute top-full left-0 z-10 mt-0.5 whitespace-nowrap rounded-field bg-error/10 px-1.5 py-0.5 text-xs font-semibold text-error"
         >
           {outOfRange ? `Note entre 0 et ${maxScore}` : 'Valeur invalide'}
         </span>
@@ -158,12 +158,12 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
               type="button"
               role="menuitem"
               onClick={() => handleStatus(option.value)}
-              className={`flex w-full items-center justify-between gap-2 rounded-field px-2.5 py-2 text-left text-xs transition-colors hover:bg-base-200 ${
+              className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-field px-2.5 py-2 text-left text-sm transition-colors hover:bg-base-200 ${
                 option.value === status ? 'font-bold text-primary' : 'text-base-content'
               }`}
             >
               <span>{option.label}</span>
-              <span className="flex items-center gap-1.5 text-base-content/50">
+              <span className="flex items-center gap-1.5 text-base-content/70">
                 {option.short}
                 {option.value === status && <Check className="size-3.5 text-primary" aria-hidden="true" />}
               </span>

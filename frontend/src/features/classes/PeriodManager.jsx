@@ -61,7 +61,7 @@ export function PeriodManager({ activeYear, periods, repos }) {
                         {closed ? 'Clôturée' : 'Ouverte'}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-base-content/60">
+                    <p className="mt-0.5 text-xs text-base-content/70">
                       Poids {period.weight}
                       {closed && period.closed_at ? ` · figée le ${new Date(period.closed_at).toLocaleDateString('fr-FR')}` : ''}
                     </p>
@@ -87,7 +87,7 @@ export function PeriodManager({ activeYear, periods, repos }) {
                   <Button
                     size="xs"
                     variant="ghost"
-                    className="text-error/70 hover:text-error"
+                    className="text-error hover:text-error"
                     aria-label={`Supprimer la période ${period.order}`}
                     onClick={() => setToDelete(period)}
                   >

@@ -138,7 +138,7 @@ export function StudentsPage() {
         >
           <div className="mb-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
             <div className="relative w-full sm:min-w-56 sm:flex-1">
-              <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-base-content/60" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-base-content/70" aria-hidden="true" />
               <Input name="search" aria-label="Rechercher un élève" className="pl-10" placeholder="Rechercher un élève" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <label className="flex min-h-11 items-center gap-2 text-sm">

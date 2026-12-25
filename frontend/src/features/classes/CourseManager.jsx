@@ -73,7 +73,7 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
     >
       <div className="space-y-5">
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/60">Matières disponibles</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">Matières disponibles</p>
           {subjects.length === 0 ? (
             <p className="text-sm text-base-content/70">Aucune matière. Ajoutez-en une pour configurer vos cours.</p>
           ) : (
@@ -84,7 +84,7 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
                   <span key={subject.id} className="badge badge-lg gap-1.5 border-base-300 bg-base-200/60 font-medium text-base-content">
                     <BookOpen className="size-3.5 text-primary" aria-hidden="true" />
                     {subject.name}
-                    <span className="text-xs text-base-content/50">({count})</span>
+                    <span className="text-xs text-base-content/70">({count})</span>
                   </span>
                 );
               })}
@@ -93,7 +93,7 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/60">Cours par classe</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/70">Cours par classe</p>
           {classes.length === 0 ? (
             <p className="rounded-box border border-dashed border-base-300 bg-base-200/30 p-4 text-center text-sm text-base-content/70">
               Créez une classe pour lui attribuer des matières et des coefficients.
@@ -116,7 +116,7 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
                       </Button>
                     </div>
                     {classCourses.length === 0 ? (
-                      <p className="py-2 text-xs text-base-content/60">Aucun cours configuré.</p>
+                      <p className="py-2 text-xs text-base-content/70">Aucun cours configuré.</p>
                     ) : (
                       <ul className="divide-y divide-base-300">
                         {classCourses.map((course) => {
@@ -134,7 +134,7 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
                               <Button
                                 size="xs"
                                 variant="ghost"
-                                className="text-error/70 hover:text-error"
+                                className="text-error hover:text-error"
                                 aria-label={`Supprimer le cours ${subject?.name ?? ''} de ${classGroup.name}`}
                                 onClick={() => setToDelete(course)}
                               >

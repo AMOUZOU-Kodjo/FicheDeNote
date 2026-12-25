@@ -30,7 +30,7 @@ export function PrivacyPolicyPage() {
           </ul>
           <nav aria-label="Sections de la politique" className="mt-4 flex flex-wrap gap-2">
             {SECTIONS.map(({ id, label }) => (
-              <a key={id} href={`#${id}`} className="link link-primary text-sm">{label}</a>
+              <a key={id} href={`#${id}`} className="link link-primary inline-flex min-h-11 items-center px-2 text-sm">{label}</a>
             ))}
           </nav>
         </Card>
@@ -238,7 +238,7 @@ export function PrivacyPolicyPage() {
             <div className="rounded-field border border-base-300 bg-base-200/40 p-4">
               <h3 className="font-semibold text-base-content">Sur cet appareil (immédiat)</h3>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-base-content/80">
-                <li>Ouvrez <Link to="/settings" className="link link-primary">Paramètres</Link>, puis cliquez sur « Réinitialiser toutes les données locales » pour effacer classes, élèves, notes, modèles et changements en attente.</li>
+                <li>Ouvrez <Link to="/settings" className="link link-primary inline-flex min-h-11 items-center">Paramètres</Link>, puis cliquez sur « Réinitialiser toutes les données locales » pour effacer classes, élèves, notes, modèles et changements en attente.</li>
                 <li>« Se déconnecter » efface la session locale et le cookie ; les données locales restent sur l’appareil.</li>
                 <li>Pour effacer aussi le cookie, le cache PWA et les préférences, utilisez « Effacer les données du site » dans votre navigateur (ou désinstallez la PWA).</li>
               </ol>

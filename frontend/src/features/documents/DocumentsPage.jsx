@@ -192,7 +192,7 @@ export function DocumentsPage() {
       ) : (
         <div className="space-y-6">
           <section>
-            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/60">1 · Quel document souhaitez-vous ?</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/70">1 · Quel document souhaitez-vous ?</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {DOC_TYPES.map(({ value, label, hint, icon: Icon }) => {
                 const active = value === docType;
@@ -214,7 +214,7 @@ export function DocumentsPage() {
                     </span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{label}</span>
-                      <span className={`block text-xs font-normal ${active ? 'text-primary-content/80' : 'text-base-content/60'}`}>
+                      <span className={`block text-xs font-normal ${active ? 'text-primary-content/80' : 'text-base-content/70'}`}>
                         {hint}
                       </span>
                     </span>
@@ -284,7 +284,7 @@ export function DocumentsPage() {
                 <FileSpreadsheet className="size-5" aria-hidden="true" />
                 {busy === 'excel' ? 'Génération du classeur…' : 'Télécharger le classeur Excel'}
               </Button>
-              <span className="text-xs text-base-content/60">Généré localement avec le moteur de calcul du carnet.</span>
+              <span className="text-xs text-base-content/70">Généré localement avec le moteur de calcul du carnet.</span>
             </div>
           </Card>
 

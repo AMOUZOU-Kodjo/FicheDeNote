@@ -9,9 +9,9 @@ export const EXPORT_THEME = Object.freeze({
   base100: '#FFFFFF',
   base300: '#E5E7EB',
   baseContent: '#111827',
-  success: '#15803D',
-  warning: '#B45309',
-  error: '#B91C1C',
+  success: '#166534',
+  warning: '#9A3412',
+  error: '#991B1B',
 });
 
 /** Convertit un code `#RRGGBB` en ARGBC opaque pour ExcelJS. */

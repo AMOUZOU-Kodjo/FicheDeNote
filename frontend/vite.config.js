@@ -14,7 +14,10 @@ export default defineConfig({
       filename: 'sw.js',
       registerType: 'prompt',
       injectRegister: null,
-      includeAssets: ['icons/icon.svg'],
+      includeAssets: [
+        'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png',
+        'apple-touch-icon.png', 'icons/icon.svg', 'og-image.png',
+      ],
       manifest: {
         name: 'Carnet de notes des enseignants',
         short_name: 'Carnet de notes',
@@ -33,7 +36,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,woff,ttf,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,woff,ttf,json,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
