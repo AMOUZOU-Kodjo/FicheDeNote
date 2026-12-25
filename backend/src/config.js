@@ -18,6 +18,8 @@ export const config = {
   // Secret must come from env in real deployments; default is only for local dev/tests.
   secret: process.env.APP_SECRET ?? DEFAULT_DEV_SECRET,
   cookieSecure: process.env.COOKIE_SECURE === 'true',
+  // Lax for same-site deployments; None for cross-site (Cloudflare Pages + Render API). None requires Secure.
+  cookieSameSite: process.env.COOKIE_SAMESITE ?? 'Lax',
 };
 
 export function isDevSecret() {

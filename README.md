@@ -35,6 +35,7 @@ npm run dev
 - Sans `DATABASE_URL`, le backend utilise un SQLite local (`backend/data/app.db`) — pratique en dev.
 - Avec `DATABASE_URL`, le backend utilise PostgreSQL (ex. Neon) — recommandé en déploiement.
 - Frontend : définir `VITE_API_URL` vers l'URL de l'API (ex. `http://127.0.0.1:3001`).
+- Déploiement cross-site (frontend Cloudflare Pages + backend Render) : `COOKIE_SECURE=true`, `COOKIE_SAMESITE=None`, et `CORS_ORIGIN` doit contenir exactement l'origine Cloudflare Pages (ex. `https://mon-app.pages.dev`).
 
 ## Tester et compiler
 

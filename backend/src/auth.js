@@ -73,14 +73,16 @@ export async function rotateRefreshToken(db, token) {
 }
 
 export function refreshCookie(token, options = {}) {
+  const sameSite = ['Lax', 'Strict', 'None'].includes(config.cookieSameSite) ? config.cookieSameSite : 'Lax';
+  const secure = config.cookieSecure || sameSite === 'None';
   const parts = [
     `refresh_token=${token ?? ''}`,
     'Path=/api/v1/auth',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${sameSite}`,
     `Max-Age=${options.clear ? 0 : config.refreshTtlSeconds}`,
   ];
-  if (config.cookieSecure) parts.push('Secure');
+  if (secure) parts.push('Secure');
   return parts.join('; ');
 }
 
