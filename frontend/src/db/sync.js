@@ -235,6 +235,27 @@ export async function listConflicts(db) {
   return db.conflicts.where('status').equals('open').reverse().sortBy('created_at');
 }
 
+export function listRejectedOps(db) {
+  return db.outbox.where('status').equals('rejected').sortBy('op_seq');
+}
+
+/** Re-envoie les opérations refusées avec un nouvel op_id (le serveur mémorise les op_id refusés). */
+export function retryRejectedOps(db) {
+  return withLock(db.name, () => db.transaction('rw', db.outbox, async () => {
+    const rejected = await listRejectedOps(db);
+    for (const op of rejected) {
+      await db.outbox.delete(op.op_seq);
+      await enqueuePendingOp(db, {
+        entity: op.entity,
+        id: op.id,
+        base_version: op.base_version ?? null,
+        data: op.data,
+      });
+    }
+    return rejected.length;
+  }));
+}
+
 export function resolveConflict(db, conflictId, choice) {
   return withLock(db.name, () => resolveConflictLocked(db, conflictId, choice));
 }

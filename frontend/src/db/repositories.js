@@ -3,7 +3,7 @@ import { createDatabase, ENTITY_TABLES } from './database.js';
 import { createRepository } from './repository.js';
 import { ensureLocalProfile, saveLocalProfile, bindLocalProfileToAccount } from './profile.js';
 import { gradeId } from './uuid.js';
-import { listConflicts, resolveAllConflicts, resolveConflict, syncNow } from './sync.js';
+import { listConflicts, listRejectedOps, resolveAllConflicts, resolveConflict, retryRejectedOps, syncNow } from './sync.js';
 import { buildPeriodSnapshot, isPeriodClosed, periodLockMessage } from '../domain/index.js';
 import { loadTemplate } from '../exports/templateStore.js';
 
@@ -60,8 +60,11 @@ export function createRepositories(db) {
     assessment: guardedAssessment,
     db,
     pendingOutboxCount: () => db.outbox.where('status').equals('pending').count(),
+    rejectedOutboxCount: () => db.outbox.where('status').equals('rejected').count(),
     conflictCount: () => db.table('conflicts').where('status').equals('open').count(),
     listConflicts: () => listConflicts(db),
+    listRejectedOps: () => listRejectedOps(db),
+    retryRejectedOps: () => retryRejectedOps(db),
     resolveConflict: (id, choice) => resolveConflict(db, id, choice),
     resolveAllConflicts: (choice) => resolveAllConflicts(db, choice),
     syncNow: () => syncNow(db),

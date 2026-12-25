@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
@@ -26,7 +28,14 @@ export function SettingsPage() {
   const { session, busy, register, login, logout } = useAuthSession();
   const showToast = useToast();
   const repos = getRepositories();
+  const location = useLocation();
   const pendingCount = useLiveQuery(() => repos.pendingOutboxCount(), [repos], 0);
+  const rejectedOps = useLiveQuery(() => repos.listRejectedOps(), [repos], []);
+
+  useEffect(() => {
+    if (location.hash !== '#conflicts') return;
+    document.getElementById('conflicts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [location.hash]);
 
   const autoSave = useAutoSave((patch) => {
     updateProfile(patch);
@@ -113,6 +122,40 @@ export function SettingsPage() {
             </Button>
           </div>
         </Card>
+
+        {(rejectedOps ?? []).length > 0 && (
+          <Card
+            title="Changements refusés par le serveur"
+            description="Ces opérations n’ont pas été acceptées. Rien n’est perdu sur cet appareil : vous pouvez les renvoyer."
+          >
+            <ul className="space-y-2">
+              {rejectedOps.map((op) => (
+                <li key={op.op_seq} className="flex flex-wrap items-center gap-2 rounded-field border border-base-300 bg-base-200/40 px-3 py-2 text-sm">
+                  <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden="true" />
+                  <span className="font-medium">{op.entity}</span>
+                  <span className="text-base-content/70">· {op.error ?? 'refusé'}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    const count = await repos.retryRejectedOps();
+                    showToast(`${count} changement${count > 1 ? 's' : ''} remis en attente. Cliquez sur Synchroniser.`);
+                  } catch {
+                    showToast('Impossible de préparer le renvoi.', { tone: 'error' });
+                  }
+                }}
+              >
+                <RefreshCw className="size-4" aria-hidden="true" />
+                Réessayer l’envoi
+              </Button>
+            </div>
+          </Card>
+        )}
 
         <ConflictsPanel />
 
