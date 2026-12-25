@@ -9,7 +9,7 @@ const SHORT_STATUS = [
 ];
 
 /** Une cellule de saisie écrit immédiatement ; la virgule est acceptée et le hors-barème signalé. */
-export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFocus = false }) {
+export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFocus = false, disabled = false }) {
   const status = grade?.status ?? GRADE_STATUSES.PRESENT;
   const value = grade?.value ?? '';
   const decimal = toDecimal(value);
@@ -35,7 +35,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
         autoFocus={autoFocus}
         className="w-20"
         value={status === GRADE_STATUSES.PRESENT ? String(value ?? '') : ''}
-        disabled={status !== GRADE_STATUSES.PRESENT}
+        disabled={disabled || status !== GRADE_STATUSES.PRESENT}
         placeholder="—"
         min={0}
         max={maxScore}
@@ -54,6 +54,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
         aria-label="Statut de la note"
         title="Statut de la note"
         value={status}
+        disabled={disabled}
         onChange={(event) => handleStatus(event.target.value)}
       >
         {SHORT_STATUS.map((option) => (

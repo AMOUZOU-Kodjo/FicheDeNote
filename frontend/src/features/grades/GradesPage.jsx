@@ -6,7 +6,7 @@ import { Card } from '../../components/Card.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
-import { GRADE_STATUSES, sortStudents } from '../../domain/index.js';
+import { GRADE_STATUSES, isPeriodClosed, periodLockMessage, sortStudents } from '../../domain/index.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useLocalData } from '../../hooks/useLocalData.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
@@ -43,6 +43,8 @@ export function GradesPage() {
     ? saved.assessmentId
     : classAssessments[0]?.id;
   const mobileAssessment = classAssessments.find((a) => a.id === mobileAssessmentId);
+  const period = yearPeriods.find((p) => p.id === periodId);
+  const periodClosed = isPeriodClosed(period);
 
   const classStudents = useMemo(
     () => sortStudents(students.filter((s) => s.class_id === classId && s.status !== 'archived')),
@@ -58,6 +60,10 @@ export function GradesPage() {
   }
 
   async function handleGradeChange(assessment, student, next) {
+    if (periodClosed) {
+      showToast(periodLockMessage(period), { tone: 'error' });
+      return;
+    }
     const key = `${assessment.id}\u0000${student.id}`;
     const previous = gradesByKey[key];
     try {
@@ -69,16 +75,21 @@ export function GradesPage() {
       });
       select({ classId, courseId, periodId, assessmentId: assessment.id });
       showToast('Note enregistrée sur l’appareil.', {
-        undo: () =>
-          repos.saveGrade({
-            assessment_id: assessment.id,
-            student_id: student.id,
-            value: previous?.value ?? null,
-            status: previous?.status ?? GRADE_STATUSES.PRESENT,
-          }),
+        undo: async () => {
+          try {
+            await repos.saveGrade({
+              assessment_id: assessment.id,
+              student_id: student.id,
+              value: previous?.value ?? null,
+              status: previous?.status ?? GRADE_STATUSES.PRESENT,
+            });
+          } catch (e) {
+            showToast(e?.userMessage ?? 'Impossible d’annuler : la période est clôturée.', { tone: 'error' });
+          }
+        },
       });
-    } catch {
-      showToast('Impossible d’enregistrer la note sur cet appareil.', { tone: 'error' });
+    } catch (e) {
+      showToast(e?.userMessage ?? 'Impossible d’enregistrer la note sur cet appareil.', { tone: 'error' });
     }
   }
 
@@ -109,8 +120,13 @@ export function GradesPage() {
                 label: subjects.find((s) => s.id === c.subject_id)?.name ?? 'Matière',
               }))} />
             <Select name="period_id" label="Période" value={periodId ?? ''} onChange={(e) => select({ periodId: e.target.value })}
-              options={yearPeriods.map((p) => ({ value: p.id, label: `Période ${p.order}` }))} />
+              options={yearPeriods.map((p) => ({ value: p.id, label: `Période ${p.order}${p.status === 'closed' ? ' (clôturée)' : ''}` }))} />
           </div>
+          {periodClosed && (
+            <div className="mb-4 rounded-box border border-warning/40 bg-warning/10 p-3 text-sm text-base-content">
+              {periodLockMessage(period)} Les résultats affichés restent ceux figés à la clôture.
+            </div>
+          )}
 
           {classAssessments.length === 0 || classStudents.length === 0 ? (
             <EmptyState
@@ -132,6 +148,7 @@ export function GradesPage() {
                   assessments={classAssessments}
                   gradesByKey={gradesByKey}
                   onGradeChange={handleGradeChange}
+                  disabled={periodClosed}
                 />
               </div>
               <div className="lg:hidden">
@@ -140,6 +157,7 @@ export function GradesPage() {
                   assessment={mobileAssessment}
                   gradesByKey={gradesByKey}
                   onGradeChange={handleGradeChange}
+                  disabled={periodClosed}
                 />
               </div>
             </>

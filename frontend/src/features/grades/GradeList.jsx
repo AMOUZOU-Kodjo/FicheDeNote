@@ -4,7 +4,7 @@ import { Button } from '../../components/Button.jsx';
 import { GradeCell } from './GradeCell.jsx';
 
 /** Sur mobile : une évaluation à la fois, en liste, avec bouton « élève suivant ». */
-export function GradeList({ students, assessment, gradesByKey, onGradeChange }) {
+export function GradeList({ students, assessment, gradesByKey, onGradeChange, disabled = false }) {
   const [index, setIndex] = useState(0);
   const inputs = useRef({});
   const next = students[index + 1];
@@ -36,6 +36,7 @@ export function GradeList({ students, assessment, gradesByKey, onGradeChange }) 
           <GradeCell
             grade={gradesByKey[`${assessment.id}\u0000${student.id}`]}
             maxScore={assessment.max_score}
+            disabled={disabled}
             onChange={(grade) => onGradeChange(assessment, student, grade)}
             onEnter={nextStudent}
             inputRef={(element) => {

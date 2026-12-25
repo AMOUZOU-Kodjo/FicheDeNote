@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { GradeCell } from './GradeCell.jsx';
 
 /** Grille de saisie : en-têtes et colonne des noms fixes, Entrée = élève suivant. */
-export function GradeGrid({ students, assessments, gradesByKey, onGradeChange }) {
+export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, disabled = false }) {
   const inputs = useRef({});
 
   function focusNext(studentIndex, assessmentIndex) {
@@ -40,6 +40,7 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange })
                   <GradeCell
                     grade={gradesByKey[`${assessment.id}\u0000${student.id}`]}
                     maxScore={assessment.max_score}
+                    disabled={disabled}
                     onChange={(grade) => onGradeChange(assessment, student, grade)}
                     onEnter={() => focusNext(studentIndex, assessmentIndex)}
                     inputRef={(element) => {

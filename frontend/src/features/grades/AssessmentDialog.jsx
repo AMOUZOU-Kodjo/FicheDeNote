@@ -22,19 +22,23 @@ export function AssessmentDialog({ open, onClose, courseId, periodId, repos }) {
       setError('Le barème doit être supérieur à 0.');
       return;
     }
-    await repos.assessment.save({
-      course_id: courseId,
-      period_id: periodId,
-      type,
-      label: label.trim() || ASSESSMENT_TYPE_LABELS[type],
-      date,
-      max_score: max,
-    });
-    setLabel('');
-    setError('');
-    setMaxScore(String(DEFAULT_MAX_SCORE));
-    onClose();
-    showToast('Évaluation créée sur l’appareil.');
+    try {
+      await repos.assessment.save({
+        course_id: courseId,
+        period_id: periodId,
+        type,
+        label: label.trim() || ASSESSMENT_TYPE_LABELS[type],
+        date,
+        max_score: max,
+      });
+      setLabel('');
+      setError('');
+      setMaxScore(String(DEFAULT_MAX_SCORE));
+      onClose();
+      showToast('Évaluation créée sur l’appareil.');
+    } catch (e) {
+      setError(e?.userMessage ?? 'Impossible de créer une évaluation : la période est clôturée.');
+    }
   }
 
   return (

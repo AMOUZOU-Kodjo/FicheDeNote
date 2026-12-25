@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Lock, Plus, Trash2, Unlock } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
@@ -18,6 +18,7 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
   const [order, setOrder] = useState('1');
   const [weight, setWeight] = useState(String(DEFAULT_PERIOD_WEIGHT));
   const [toDelete, setToDelete] = useState(null);
+  const [toClose, setToClose] = useState(null);
 
   async function addYear(event) {
     event.preventDefault();
@@ -74,20 +75,38 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
                 </div>
               </div>
               {yearPeriods.length > 0 && (
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {yearPeriods.map((period) => (
-                    <li key={period.id} className="badge gap-2 border-base-300 bg-base-200 py-2">
-                      Période {period.order} · poids {period.weight}
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-xs min-h-11 min-w-11"
-                        aria-label={`Supprimer la période ${period.order}`}
-                        onClick={() => setToDelete({ repo: repos.period, entity: period, label: `période ${period.order}` })}
-                      >
-                        <Trash2 className="size-3" aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
+                <ul className="mt-3 space-y-2">
+                  {yearPeriods.map((period) => {
+                    const closed = period.status === 'closed';
+                    return (
+                      <li key={period.id} className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200 p-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium">Période {period.order} · poids {period.weight}</p>
+                          <p className="text-xs text-base-content/70">
+                            {closed ? `Clôturée${period.closed_at ? ` le ${new Date(period.closed_at).toLocaleDateString('fr-FR')}` : ''}` : 'Ouverte'}
+                            {closed ? ' · les notes et résultats sont figés' : ''}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {closed ? (
+                            <Button size="sm" variant="outline" onClick={async () => {
+                              try { await repos.reopenPeriod(period.id); showToast(`Période ${period.order} rouverte.`); }
+                              catch { showToast('Impossible de rouvrir la période.'); }
+                            }}>
+                              <Unlock className="size-4" aria-hidden="true" /> Rouvrir
+                            </Button>
+                          ) : (
+                            <Button size="sm" variant="outline" onClick={() => setToClose(period)}>
+                              <Lock className="size-4" aria-hidden="true" /> Clôturer
+                            </Button>
+                          )}
+                          <Button size="sm" variant="ghost" aria-label={`Supprimer la période ${period.order}`} onClick={() => setToDelete({ repo: repos.period, entity: period, label: `période ${period.order}` })}>
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -124,6 +143,24 @@ export function SchoolYearManager({ schoolYears, periods, repos }) {
           const deleted = await repo.remove(entity.id);
           setToDelete(null);
           showToast(`${name} supprimé.`, { undo: () => repo.save({ ...deleted, deleted_at: undefined }) });
+        }}
+      />
+
+      <ConfirmDialog
+        open={toClose !== null}
+        title="Clôturer la période"
+        message={`Clôturer la période ${toClose?.order ?? ''} ? Les notes, évaluations, formule, modèle et résultats seront figés. Vous pourrez la rouvrir plus tard si nécessaire.`}
+        confirmLabel="Clôturer"
+        onCancel={() => setToClose(null)}
+        onConfirm={async () => {
+          const period = toClose;
+          setToClose(null);
+          try {
+            await repos.closePeriod(period.id);
+            showToast(`Période ${period.order} clôturée. Les résultats sont figés.`);
+          } catch {
+            showToast('Impossible de clôturer la période.');
+          }
         }}
       />
     </Card>

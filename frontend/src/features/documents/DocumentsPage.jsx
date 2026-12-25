@@ -9,7 +9,7 @@ import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
 import { formatScore } from '../../config/labels.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { computeAnnualResults, computePeriodSheet, sortStudents } from '../../domain/index.js';
+import { computeAnnualResults, computePeriodEvolution, computePeriodSheet, isPeriodClosed, resolvePeriodSheet, sortStudents } from '../../domain/index.js';
 import { exportAnnualExcel, exportPeriodExcel, exportStatisticsExcel, exportStudentExcel } from '../../exports/excel.js';
 import { exportAnnualPdf, exportPeriodPdf, exportStatisticsPdf, exportStudentPdf } from '../../exports/pdf.js';
 import { DEFAULT_TEMPLATE } from '../../exports/template.js';
@@ -49,38 +49,48 @@ export function DocumentsPage() {
     : classStudents[0]?.id;
   const student = classStudents.find((item) => item.id === studentId);
 
-  const selectedAssessments = useMemo(
-    () => assessments
+  const selectedPeriod = useMemo(() => periods.find((item) => item.id === periodId) ?? null, [periods, periodId]);
+  const closed = isPeriodClosed(selectedPeriod);
+
+  const selectedAssessments = useMemo(() => {
+    if (closed) {
+      const snapshotCourse = selectedPeriod?.snapshot?.courses?.[courseId];
+      if (snapshotCourse?.assessments?.length) return snapshotCourse.assessments;
+    }
+    return assessments
       .filter((item) => item.course_id === courseId && item.period_id === periodId)
       .slice()
-      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || '')),
-    [assessments, courseId, periodId],
-  );
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.label || '').localeCompare(b.label || ''));
+  }, [assessments, courseId, periodId, closed, selectedPeriod]);
 
-  const sheet = useMemo(
-    () =>
-      course && period
-        ? computePeriodSheet({
-            course,
-            period,
-            students: classStudents,
-            assessments: selectedAssessments,
-            grades,
-          })
-        : null,
-    [course, period, classStudents, selectedAssessments, grades],
-  );
+  const sheet = useMemo(() => {
+    if (!course || !period) return null;
+    const live = computePeriodSheet({
+      course,
+      period: selectedPeriod,
+      students: classStudents,
+      assessments: assessments.filter((a) => a.course_id === courseId && a.period_id === periodId),
+      grades,
+    });
+    return resolvePeriodSheet({ period: selectedPeriod, courseId, liveSheet: live }).sheet;
+  }, [course, period, selectedPeriod, classStudents, assessments, courseId, periodId, grades]);
 
   const annual = useMemo(() => {
     if (!course || yearPeriods.length === 0) return null;
-    const sheets = yearPeriods.map((p) => computePeriodSheet({
-      course,
-      period: p,
-      students: classStudents,
-      assessments: assessments.filter((a) => a.course_id === courseId && a.period_id === p.id),
-      grades,
-    }));
-    return { result: computeAnnualResults({ course, periods: yearPeriods, sheets }), sheets, periods: yearPeriods };
+    const sheets = yearPeriods.map((p) => {
+      const live = computePeriodSheet({
+        course,
+        period: p,
+        students: classStudents,
+        assessments: assessments.filter((a) => a.course_id === courseId && a.period_id === p.id),
+        grades,
+      });
+      const resolved = resolvePeriodSheet({ period: p, courseId, liveSheet: live }).sheet;
+      return { ...resolved, period_id: p.id };
+    });
+    const result = computeAnnualResults({ course, periods: yearPeriods, sheets });
+    const evolution = computePeriodEvolution(yearPeriods, sheets);
+    return { result, sheets, periods: yearPeriods, evolution };
   }, [course, courseId, yearPeriods, classStudents, assessments, grades]);
 
   const meta = {
@@ -152,7 +162,7 @@ export function DocumentsPage() {
               {needsPeriod && (
                 <Select name="period_id" label="Période" value={periodId ?? ''}
                   onChange={(event) => select({ periodId: event.target.value })}
-                  options={yearPeriods.map((item) => ({ value: item.id, label: `Période ${item.order}` }))} />
+                  options={yearPeriods.map((item) => ({ value: item.id, label: `Période ${item.order}${item.status === 'closed' ? ' (clôturée)' : ''}` }))} />
               )}
               {needsStudent && (
                 <Select name="student_id" label="Élève" value={studentId ?? ''}
