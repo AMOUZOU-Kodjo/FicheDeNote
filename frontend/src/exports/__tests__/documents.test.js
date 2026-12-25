@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import ExcelJS from 'exceljs';
 import { GRADE_STATUSES, computePeriodSheet } from '../../domain/index.js';
 import { buildPeriodWorkbook } from '../excel.js';
-import { buildPeriodPdf, cellText } from '../pdf.js';
+import { buildAnnualPdf, buildPeriodPdf, buildStatisticsPdf, buildStudentPdf, cellText } from '../pdf.js';
 import { DEFAULT_TEMPLATE } from '../template.js';
 
 const referenceSheet = computePeriodSheet({
@@ -81,13 +81,31 @@ describe('exports de documents hors ligne', () => {
     expect(reloaded.getWorksheet('Notes').getRow(5).values.slice(1, 3)).toEqual(['Élève', 'Moyenne /20']);
   });
 
-  it('génère un PDF A4 paysage avec la police Unicode Noto Sans embarquée', async () => {
+  it('génère un PDF A4 portrait avec en-tête professionnel et police Unicode Noto Sans embarquée', async () => {
     const doc = await buildPeriodPdf({ sheet: referenceSheet, meta, fetchFont: fetchLocalFont });
     const pdf = doc.output();
     expect(pdf.startsWith('%PDF-')).toBe(true);
     expect(pdf).toContain('NotoSans');
-    expect(doc.internal.pageSize.getWidth()).toBeCloseTo(297, 0);
-    expect(doc.internal.pageSize.getHeight()).toBeCloseTo(210, 0);
+    expect(doc.internal.pageSize.getWidth()).toBeCloseTo(210, 0);
+    expect(doc.internal.pageSize.getHeight()).toBeCloseTo(297, 0);
+    expect(doc.getNumberOfPages()).toBe(1);
     expect(cellText(referenceSheet.rows[0], 'name')).toBe('A A');
+  }, 30000);
+
+  it('génère les autres documents en A4 portrait', async () => {
+    const annual = {
+      periods: [{ id: 'p1', order: 1 }],
+      sheets: [referenceSheet],
+      result: { rows: referenceSheet.rows, statistics: referenceSheet.statistics },
+    };
+    for (const doc of await Promise.all([
+      buildAnnualPdf({ annual, meta, fetchFont: fetchLocalFont }),
+      buildStudentPdf({ annual, sheet: referenceSheet, student: referenceSheet.rows[0], meta, fetchFont: fetchLocalFont }),
+      buildStatisticsPdf({ sheet: referenceSheet, annual, meta, fetchFont: fetchLocalFont }),
+    ])) {
+      expect(doc.internal.pageSize.getWidth()).toBeCloseTo(210, 0);
+      expect(doc.internal.pageSize.getHeight()).toBeCloseTo(297, 0);
+      expect(doc.output().startsWith('%PDF-')).toBe(true);
+    }
   }, 30000);
 });

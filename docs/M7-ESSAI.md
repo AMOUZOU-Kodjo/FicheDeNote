@@ -28,7 +28,7 @@ Cet essai doit être fait avec un enseignant, sur son appareil (Android modeste 
    - Vérifier les statistiques (effectif, ≥10, tranches, par sexe, évolution).
 4. **Exporter les documents**
    - Générer la fiche de notes PDF et Excel.
-   - Vérifier lisibilité A4 paysage, noms, colonnes, statistiques, total/rang.
+   - Vérifier lisibilité A4 portrait, noms, colonnes, statistiques, total/rang.
    - Générer récap annuel / relevé individuel / rapport statistique si pertinent.
 5. **Clôturer la période**
    - Clôturer la période ; confirmer que les notes ne se modifient plus.
