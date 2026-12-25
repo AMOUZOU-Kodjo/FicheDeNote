@@ -34,6 +34,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
         inputMode="decimal"
         autoFocus={autoFocus}
         className="w-20"
+        inputClassName="min-h-9 text-center font-semibold tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         value={status === GRADE_STATUSES.PRESENT ? String(value ?? '') : ''}
         disabled={disabled || status !== GRADE_STATUSES.PRESENT}
         placeholder="—"
@@ -50,7 +51,7 @@ export function GradeCell({ grade, maxScore, onChange, onEnter, inputRef, autoFo
         }}
       />
       <select
-        className="select select-xs min-h-11 w-20 bg-base-100 text-base-content"
+        className="select select-bordered select-xs min-h-8 w-20 bg-base-100 text-xs text-base-content"
         aria-label="Statut de la note"
         title="Statut de la note"
         value={status}

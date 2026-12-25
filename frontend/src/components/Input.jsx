@@ -6,6 +6,7 @@ export const Input = forwardRef(function Input({
   error,
   hint,
   className = '',
+  inputClassName = '',
   inputMode,
   ...props
 }, ref) {
@@ -23,7 +24,7 @@ export const Input = forwardRef(function Input({
         inputMode={inputMode}
         className={`input input-bordered min-h-11 w-full bg-base-100 text-base-content ${
           error ? 'input-error' : ''
-        }`}
+        } ${inputClassName}`}
         aria-invalid={Boolean(error)}
         {...props}
       />

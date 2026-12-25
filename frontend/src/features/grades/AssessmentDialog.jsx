@@ -48,8 +48,11 @@ export function AssessmentDialog({ open, onClose, courseId, periodId, repos }) {
         <Select name="type" label="Type" value={type} onChange={(event) => setType(event.target.value)}
           options={Object.entries(ASSESSMENT_TYPE_LABELS).map(([value, labelText]) => ({ value, label: labelText }))} />
         <Input name="label" label="Libellé" value={label} onChange={(event) => setLabel(event.target.value)} placeholder="Interrogation 1" />
-        <Input name="date" label="Date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
-        <Input name="max_score" label="Barème" type="number" min="1" step="any" inputMode="decimal" value={maxScore} onChange={(event) => setMaxScore(event.target.value)} required hint="Note maximale de l’évaluation (ex. 10 ou 20). La note sera ramenée sur 20 pour le calcul." />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input name="date" label="Date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          <Input name="max_score" label="Barème" type="number" min="1" step="any" inputMode="decimal" value={maxScore} onChange={(event) => setMaxScore(event.target.value)} required />
+        </div>
+        <p className="text-xs text-base-content/70">Note maximale de l’évaluation (ex. 10 ou 20) ; la note est ramenée sur 20 pour le calcul.</p>
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
       </form>
     </Modal>
