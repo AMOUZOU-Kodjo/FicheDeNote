@@ -32,6 +32,12 @@ export function createDatabase(teacherId) {
   db.version(2).stores({
     template: 'id, teacher_id, name',
   });
+  // Migration v3 : suivi des conflits de synchronisation (les données existantes sont conservées).
+  db.version(3).stores({
+    outbox: '++op_seq, op_id, entity, entity_id, status, created_at',
+    conflicts: 'id, op_id, entity, entity_id, status, created_at',
+    meta: 'key',
+  });
   db.teacherId = teacherId;
   return db;
 }

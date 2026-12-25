@@ -29,6 +29,8 @@ venv/
 *.db
 .pgdata/
 *.sql.bak
+backend/data/
+backend/package-lock.json
 
 # Tests (Playwright)
 playwright-report/

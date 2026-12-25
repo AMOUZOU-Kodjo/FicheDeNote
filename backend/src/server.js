@@ -7,7 +7,8 @@ import { issueAccessToken, issueRefreshToken, rotateRefreshToken, makePasswordHa
 import { handlePush, handlePull } from './sync.js';
 
 function corsHeaders(origin) {
-  const allow = origin === config.corsOrigin ? origin : config.corsOrigin;
+  const allowed = String(config.corsOrigin).split(',').map((v) => v.trim()).filter(Boolean);
+  const allow = origin && allowed.includes(origin) ? origin : (allowed[0] ?? 'http://localhost:5173');
   return {
     'access-control-allow-origin': allow,
     'access-control-allow-credentials': 'true',

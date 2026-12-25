@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/PageHeader.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { getRepositories } from '../../db/repositories.js';
 import { BackupPanel } from '../documents/BackupPanel.jsx';
+import { ConflictsPanel } from './ConflictsPanel.jsx';
 import { useAutoSave } from '../../hooks/useAutoSave.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 import { useAuthSession } from '../../hooks/useAuthSession.js';
@@ -106,6 +107,8 @@ export function SettingsPage() {
             </Button>
           </div>
         </Card>
+
+        <ConflictsPanel />
 
         <BackupPanel repos={repos} />
       </div>

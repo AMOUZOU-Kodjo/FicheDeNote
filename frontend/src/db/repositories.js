@@ -3,6 +3,7 @@ import { createDatabase, ENTITY_TABLES } from './database.js';
 import { createRepository } from './repository.js';
 import { ensureLocalProfile, saveLocalProfile, bindLocalProfileToAccount } from './profile.js';
 import { gradeId } from './uuid.js';
+import { listConflicts, resolveConflict, syncNow } from './sync.js';
 
 let currentDb = null;
 let currentRepos = null;
@@ -15,6 +16,10 @@ export function createRepositories(db) {
     ...repos,
     db,
     pendingOutboxCount: () => db.outbox.where('status').equals('pending').count(),
+    conflictCount: () => db.table('conflicts').where('status').equals('open').count(),
+    listConflicts: () => listConflicts(db),
+    resolveConflict: (id, choice) => resolveConflict(db, id, choice),
+    syncNow: () => syncNow(db),
     async saveGrade({ assessment_id, student_id, value = null, status = 'present' }) {
       const id = await gradeId(assessment_id, student_id);
       return repos.grade.save({ id, assessment_id, student_id, value, status });

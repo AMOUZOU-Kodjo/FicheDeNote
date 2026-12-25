@@ -7,7 +7,7 @@ export const config = {
   port: Number(process.env.PORT ?? 3001),
   host: process.env.HOST ?? '127.0.0.1',
   dbPath: process.env.DB_PATH ?? fileURLToPath(new URL('../data/app.db', import.meta.url)),
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173,http://127.0.0.1:5173',
   accessTtlSeconds: Number(process.env.ACCESS_TTL_SECONDS ?? 15 * 60),
   refreshTtlSeconds: Number(process.env.REFRESH_TTL_SECONDS ?? 30 * 24 * 60 * 60),
   loginWindowMs: Number(process.env.LOGIN_WINDOW_MS ?? 15 * 60 * 1000),
