@@ -6,6 +6,14 @@ import { NetworkFirst } from 'workbox-strategies';
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
+// Le bouton « Appliquer » de la bannière envoie SKIP_WAITING au SW en attente.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 // Navigation (ex. rafraîchissement sur /settings) : réseau d'abord, puis cache
 // de navigation, puis coquille précachée. Évite un ERR_FAILED si le précache
 // est absent ou périmé (le handler par défaut de Workbox est cache-only).
