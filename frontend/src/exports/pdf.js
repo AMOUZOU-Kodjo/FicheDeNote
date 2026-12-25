@@ -9,18 +9,18 @@ import { documentFilename, saveBlob } from './download.js';
 
 const FONT_NAME = 'NotoSans';
 const MARGIN = 12;
-const PAGE_WIDTH = 210;
+const PAGE_WIDTH = 297;
 const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
 const BODY_START_Y = 39;
 
 const COLUMN_WEIGHTS = Object.freeze({
-  rank: 9,
-  name: 42,
-  mc: 13,
-  moyenne: 15,
-  total: 13,
-  appreciation: 28,
-  flags: 24,
+  rank: 10,
+  name: 55,
+  mc: 15,
+  moyenne: 17,
+  total: 15,
+  appreciation: 34,
+  flags: 28,
 });
 
 export function cellText(row, key, assessment = null) {
@@ -111,8 +111,8 @@ async function embedUnicodeFonts(doc, fetchFont = defaultFetchFont) {
   doc.setFont(FONT_NAME, 'normal');
 }
 
-function newPortraitDoc(title) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+function newLandscapeDoc(title) {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   if (title) doc.setProperties({ title });
   return doc;
 }
@@ -147,13 +147,14 @@ function drawEmblem(doc, template, x, y) {
 }
 
 function drawInfoBox(doc, meta) {
-  const x = PAGE_WIDTH - MARGIN - 54;
+  const width = 62;
+  const x = PAGE_WIDTH - MARGIN - width;
   const y = 7;
   const h = 17;
   doc.setFillColor(...rgb(EXPORT_THEME.base200));
   doc.setDrawColor(...rgb(EXPORT_THEME.base300));
   doc.setLineWidth(0.3);
-  doc.roundedRect(x, y, 54, h, 1.5, 1.5, 'FD');
+  doc.roundedRect(x, y, width, h, 1.5, 1.5, 'FD');
   doc.setFont(FONT_NAME, 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(...rgb(EXPORT_THEME.baseContent));
@@ -166,7 +167,7 @@ function drawInfoBox(doc, meta) {
     const lineY = y + 4.6 + index * 4.6;
     doc.text(`${label} :`, x + 3, lineY);
     doc.setFont(FONT_NAME, 'bold');
-    doc.text(String(value), x + 51, lineY, { align: 'right', maxWidth: 28 });
+    doc.text(String(value), x + width - 3, lineY, { align: 'right', maxWidth: 36 });
     doc.setFont(FONT_NAME, 'normal');
   });
 }
@@ -181,7 +182,7 @@ function drawPageHeader(doc, meta, template, title) {
   drawEmblem(doc, template, MARGIN, 7);
 
   const textX = MARGIN + 18;
-  const maxTitleWidth = PAGE_WIDTH - MARGIN - 58 - textX;
+  const maxTitleWidth = PAGE_WIDTH - MARGIN - 66 - textX;
   const school = template.header.school || meta.establishment || 'Carnet de notes';
   doc.setFont(FONT_NAME, 'bold');
   fitFontSize(doc, school, maxTitleWidth, 12.5);
@@ -223,15 +224,15 @@ function drawFooter(doc, pageNumber, totalPages) {
   doc.text(`Page ${pageNumber} / ${totalPages}`, PAGE_WIDTH - MARGIN, y, { align: 'right' });
 }
 
-function tableColumnStyles(columns, { assessmentWidth = 12.5 } = {}) {
+function tableColumnStyles(columns, { assessmentWidth = 16 } = {}) {
   const weights = columns.map((column) => (
     column.key.startsWith('assessment:')
       ? assessmentWidth
-      : (COLUMN_WEIGHTS[column.key] ?? 18)
+      : (COLUMN_WEIGHTS[column.key] ?? 22)
   ));
   const rawSum = weights.reduce((sum, weight) => sum + weight, 0);
   const scale = Math.min(1, CONTENT_WIDTH / rawSum);
-  const scaled = weights.map((weight) => Math.max(8.5, weight * scale));
+  const scaled = weights.map((weight) => Math.max(9.5, weight * scale));
   const total = scaled.reduce((sum, width) => sum + width, 0);
   return Object.fromEntries(columns.map((column, index) => [
     column.key,
@@ -344,15 +345,15 @@ function drawPageNumbers(doc) {
   }
 }
 
-/** Construit la fiche PDF A4 portrait à partir d'une fiche déjà calculée par le domaine. */
+/** Construit la fiche PDF A4 paysage à partir d'une fiche déjà calculée par le domaine. */
 export async function buildPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEMPLATE, fetchFont }) {
   const model = normalizeTemplate(template);
   const title = ['FICHE DE NOTES', meta.class_name, meta.subject_name].filter(Boolean).join(' — ');
-  const doc = newPortraitDoc(`Fiche ${[meta.class_name, meta.subject_name].filter(Boolean).join(' - ')}`);
+  const doc = newLandscapeDoc(`Fiche ${[meta.class_name, meta.subject_name].filter(Boolean).join(' - ')}`);
   await embedUnicodeFonts(doc, fetchFont);
 
   const columns = buildDocumentColumns(model, meta.assessments ?? []);
-  const fontSize = columns.length > 10 ? 7.5 : 8.5;
+  const fontSize = columns.length > 12 ? 7.5 : 9;
 
   autoTable(doc, {
     startY: BODY_START_Y,
@@ -404,7 +405,7 @@ export async function exportPeriodPdf({ sheet, meta = {}, template = DEFAULT_TEM
 
 export async function buildAnnualPdf({ annual, meta = {}, template = DEFAULT_TEMPLATE, fetchFont }) {
   const model = normalizeTemplate(template);
-  const doc = newPortraitDoc(`Récapitulatif annuel ${meta.class_name ?? ''}`.trim());
+  const doc = newLandscapeDoc(`Récapitulatif annuel ${meta.class_name ?? ''}`.trim());
   await embedUnicodeFonts(doc, fetchFont);
   const periods = annual?.periods ?? [];
   const columns = [
@@ -437,7 +438,7 @@ export async function buildAnnualPdf({ annual, meta = {}, template = DEFAULT_TEM
     theme: 'grid',
     styles: {
       font: FONT_NAME,
-      fontSize: columns.length > 9 ? 7.2 : 8.5,
+      fontSize: columns.length > 11 ? 7.8 : 9,
       textColor: rgb(EXPORT_THEME.baseContent),
       lineColor: rgb(EXPORT_THEME.base300),
       lineWidth: 0.2,
@@ -451,7 +452,7 @@ export async function buildAnnualPdf({ annual, meta = {}, template = DEFAULT_TEM
       valign: 'middle',
     },
     alternateRowStyles: { fillColor: rgb(EXPORT_THEME.base200) },
-    columnStyles: tableColumnStyles(columns, { assessmentWidth: 14 }),
+    columnStyles: tableColumnStyles(columns, { assessmentWidth: 18 }),
     didParseCell: boldKeyStyles(columns, ['rank', 'moyenne']),
     didDrawPage: () => drawPageHeader(doc, meta, model, title),
   });
@@ -487,7 +488,7 @@ export async function exportAnnualPdf({ annual, meta = {}, template = DEFAULT_TE
 
 export async function buildStudentPdf({ annual, sheet, student, meta = {}, template = DEFAULT_TEMPLATE, fetchFont }) {
   const model = normalizeTemplate(template);
-  const doc = newPortraitDoc(`Relevé individuel ${student?.last_name ?? ''} ${student?.first_names ?? ''}`.trim());
+  const doc = newLandscapeDoc(`Relevé individuel ${student?.last_name ?? ''} ${student?.first_names ?? ''}`.trim());
   await embedUnicodeFonts(doc, fetchFont);
   const title = ['RELEVÉ INDIVIDUEL', `${student?.last_name ?? ''} ${student?.first_names ?? ''}`.trim()].filter(Boolean).join(' — ');
   let y = drawPageHeader(doc, meta, model, title);
@@ -544,7 +545,7 @@ export async function exportStudentPdf({ annual, sheet, student, meta = {}, temp
 
 export async function buildStatisticsPdf({ sheet, annual, meta = {}, template = DEFAULT_TEMPLATE, fetchFont }) {
   const model = normalizeTemplate(template);
-  const doc = newPortraitDoc(`Rapport statistique ${meta.class_name ?? ''}`.trim());
+  const doc = newLandscapeDoc(`Rapport statistique ${meta.class_name ?? ''}`.trim());
   await embedUnicodeFonts(doc, fetchFont);
   const title = ['RAPPORT STATISTIQUE', meta.class_name, meta.subject_name].filter(Boolean).join(' — ');
   let y = drawPageHeader(doc, meta, model, title);
