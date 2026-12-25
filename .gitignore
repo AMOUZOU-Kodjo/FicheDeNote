@@ -36,6 +36,9 @@ backend/package-lock.json
 playwright-report/
 test-results/
 
+# PDF généré par le pré-contrôle 60 élèves
+/precheck-60-*.pdf
+
 # OS and editor files
 .DS_Store
 Thumbs.db
