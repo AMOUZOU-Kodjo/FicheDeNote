@@ -1,8 +1,10 @@
 import { api, loadSession, saveSession } from '../api/client.js';
 import { ENTITY_TABLES } from './database.js';
-import { newId } from './uuid.js';
+import { withLock } from './lock.js';
+import { coalescePendingOutbox, enqueuePendingOp } from './outbox.js';
 
 const CURSOR_KEY = 'sync_cursor';
+const IGNORED_CONTENT_KEYS = new Set(['version', 'updated_at', 'teacher_id']);
 
 export function getSyncCursor(metaRows) {
   const row = metaRows?.find?.((item) => item.key === CURSOR_KEY);
@@ -29,6 +31,16 @@ function sortOps(ops) {
     if (ra !== rb) return ra - rb;
     return (a.op_seq ?? 0) - (b.op_seq ?? 0);
   });
+}
+
+function sameContent(a, b) {
+  if (!a || !b) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    if (IGNORED_CONTENT_KEYS.has(key)) continue;
+    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false;
+  }
+  return true;
 }
 
 function normalizeOp(op) {
@@ -68,10 +80,15 @@ async function authed(fn) {
   }
 }
 
-export async function pushOutbox(db) {
+export function pushOutbox(db) {
+  return withLock(db.name, () => pushOutboxLocked(db));
+}
+
+async function pushOutboxLocked(db) {
   const { session } = await ensureSession();
   if (!session) return { pushed: 0, conflicts: 0, rejected: 0, skipped: 'no_session' };
 
+  await coalescePendingOutbox(db);
   const pending = await db.outbox.where('status').anyOf(['pending', 'rejected']).sortBy('op_seq');
   const queue = sortOps(pending.filter((op) => op.status === 'pending'));
   if (queue.length === 0) return { pushed: 0, conflicts: 0, rejected: 0, skipped: null };
@@ -95,10 +112,16 @@ export async function pushOutbox(db) {
         applied += 1;
         const table = db.table(op.entity);
         const local = await table.get(op.id);
-        if (local && (local.version ?? null) === (op.base_version ?? null)) {
-          await table.put({ ...local, version: result.version });
-        }
+        if (local) await table.put({ ...local, version: result.version });
         await db.outbox.delete(op.op_seq);
+        // Une écriture locale plus récente a été acceptée : les conflits antérieurs
+        // sur la même entité ne portent plus sur la valeur actuelle de l'appareil.
+        const stale = await db.conflicts.where('entity_id').equals(op.id)
+          .filter((c) => c.status === 'open' && c.entity === op.entity && (c.op_seq ?? 0) < op.op_seq)
+          .toArray();
+        for (const c of stale) {
+          await db.conflicts.update(c.id, { status: 'resolved_local', resolved_at: new Date().toISOString() });
+        }
       } else if (result.status === 'conflict') {
         conflicts += 1;
         await db.outbox.update(op.op_seq, { status: 'conflict', error: null });
@@ -125,7 +148,11 @@ export async function pushOutbox(db) {
   return { pushed: applied, conflicts, rejected, skipped: null };
 }
 
-export async function pullChanges(db) {
+export function pullChanges(db) {
+  return withLock(db.name, () => pullChangesLocked(db));
+}
+
+async function pullChangesLocked(db) {
   const { session } = await ensureSession();
   if (!session) return { pulled: 0, skipped: 'no_session' };
 
@@ -137,13 +164,22 @@ export async function pullChanges(db) {
     await db.transaction('rw', [...ENTITY_TABLES, 'outbox', 'conflicts', 'meta'], async () => {
       for (const change of changes) {
         if (!ENTITY_TABLES.includes(change.entity)) continue;
-        const localPending = await db.outbox.where('entity_id').equals(change.id).filter((op) => op.entity === change.entity && (op.status === 'pending' || op.status === 'conflict')).first();
+        const localPending = await db.outbox.where('status').anyOf(['pending', 'conflict'])
+          .filter((op) => op.entity === change.entity && (op.entity_id ?? op.id) === change.id)
+          .first();
         if (localPending) {
-          const localRow = await db.table(change.entity).get(change.id);
+          const table = db.table(change.entity);
+          const localRow = await table.get(change.id);
           const serverVersion = change.version ?? change.data?.version ?? null;
-          // Si la donnée locale correspond déjà à la version serveur, on nettoie juste l'outbox.
-          if ((localRow?.version ?? null) === serverVersion && serverVersion !== null) {
+          // Si la donnée locale correspond déjà au serveur (même version ou même contenu),
+          // on nettoie l'outbox sans créer de faux conflit.
+          if (((localRow?.version ?? null) === serverVersion && serverVersion !== null)
+            || sameContent(localPending.data, change.data)) {
             await db.outbox.delete(localPending.op_seq);
+            const existingDirect = await db.conflicts.get(localPending.op_id);
+            if (existingDirect) await db.conflicts.update(existingDirect.id, { status: 'resolved_server', resolved_at: new Date().toISOString() });
+            if (change.data == null) await table.delete(change.id);
+            else await table.put({ ...change.data, teacher_id: db.teacherId, version: serverVersion });
             continue;
           }
           const existingConflict = await db.conflicts.get(localPending.op_id);
@@ -199,7 +235,11 @@ export async function listConflicts(db) {
   return db.conflicts.where('status').equals('open').reverse().sortBy('created_at');
 }
 
-export async function resolveConflict(db, conflictId, choice) {
+export function resolveConflict(db, conflictId, choice) {
+  return withLock(db.name, () => resolveConflictLocked(db, conflictId, choice));
+}
+
+async function resolveConflictLocked(db, conflictId, choice) {
   const conflict = await db.conflicts.get(conflictId);
   if (!conflict) return null;
   if (!['local', 'server', 'later'].includes(choice)) throw new Error('invalid_choice');
@@ -220,22 +260,38 @@ export async function resolveConflict(db, conflictId, choice) {
     }
 
     // keep local: requeue as a NEW op (old op_id may already be memorized as conflict by server)
-    if (conflict.local_data != null) {
-      await table.put({ ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null });
+    const newerPending = await db.outbox.where('status').equals('pending')
+      .filter((op) => op.entity === conflict.entity && (op.entity_id ?? op.id) === conflict.entity_id && (op.op_seq ?? 0) > (conflict.op_seq ?? 0))
+      .sortBy('op_seq');
+    if (newerPending.length > 0) {
+      // Une saisie plus récente existe déjà : on la conserve telle quelle.
+      if (outboxOp) await db.outbox.delete(conflict.op_seq);
+      await db.conflicts.update(conflictId, { status: 'resolved_local', resolved_at: new Date().toISOString() });
+      return;
     }
-    const nextOp = {
-      op_id: newId(),
+    const local = conflict.local_data != null
+      ? { ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null }
+      : null;
+    if (local != null) await table.put(local);
+    const nextOp = await enqueuePendingOp(db, {
       entity: conflict.entity,
       id: conflict.entity_id,
       base_version: conflict.server_version ?? null,
-      data: { ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null },
-      status: 'pending',
-      created_at: new Date().toISOString(),
-    };
+      data: local,
+      overrideBase: true,
+    });
     if (outboxOp) await db.outbox.delete(conflict.op_seq);
-    await db.outbox.add(nextOp);
     await db.conflicts.update(conflictId, { status: 'resolved_local', resolved_at: new Date().toISOString(), requeued_op_id: nextOp.op_id });
   });
 
   return conflict;
+}
+
+/** Résolution explicite en lot demandée par l'enseignant (jamais automatique). */
+export async function resolveAllConflicts(db, choice) {
+  const conflicts = await listConflicts(db);
+  for (const conflict of conflicts) {
+    await resolveConflict(db, conflict.id, choice);
+  }
+  return conflicts.length;
 }

@@ -53,7 +53,7 @@ describe('stockage local Dexie', () => {
     expect(await repos.student.list()).toHaveLength(0);
   });
 
-  it('supprime logiquement et conserve l’historique dans l’outbox', async () => {
+  it('supprime logiquement et fusionne les opérations en attente de la même entité', async () => {
     const db = openDb('teacher-m2-delete');
     const repos = createRepositories(db);
     const student = await repos.student.save({ last_name: 'Doe' });
@@ -61,7 +61,8 @@ describe('stockage local Dexie', () => {
 
     expect(await repos.student.get(student.id)).toBeUndefined();
     expect((await repos.student.getRaw(student.id)).deleted_at).toBeTruthy();
-    expect(await repos.pendingOutboxCount()).toBe(2);
+    expect(await repos.pendingOutboxCount()).toBe(1);
+    expect((await db.outbox.toArray())[0].data.deleted_at).toBeTruthy();
   });
 
   it('déduit l’id d’une note du couple évaluation/élève (UUID v5)', async () => {
