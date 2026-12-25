@@ -35,6 +35,12 @@ curl -I https://carnet-notes-mfut.onrender.com/api/health   # 200
 ```
 Depuis le navigateur : le cadenas doit être présent sur toutes les pages et aucun contenu mixte ne doit apparaître dans la console.
 
+**Vérifications en ligne effectuées le 2026-12-25 (déploiement `1006446`) :**
+- `http://mesnotes.pages.dev/` → `301 Location: https://mesnotes.pages.dev/` (« Always Use HTTPS » actif au bord Cloudflare).
+- `https://mesnotes.pages.dev/` → `200` avec `Strict-Transport-Security: max-age=31536000`, `Content-Security-Policy: upgrade-insecure-requests`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` et `Permissions-Policy`.
+- `/robots.txt`, `/sitemap.xml`, `/og-image.png`, `/favicon.ico`, `/apple-touch-icon.png` et les icônes PWA → `200` (non interceptés par `/* /index.html 200`).
+- `https://carnet-notes-mfut.onrender.com/api/health` → `200 {"ok":true}` ; préflight `OPTIONS /api/auth/login` avec `Origin: https://mesnotes.pages.dev` → `204` avec `Access-Control-Allow-Origin: https://mesnotes.pages.dev` et `Access-Control-Allow-Credentials: true`.
+
 ## 3. Bandeau de consentement (CNIL)
 - Implémenté dans `frontend/src/components/CookieConsentBanner.jsx` et `frontend/src/privacy/consent.js`.
 - **Aucun traceur non essentiel n’est chargé** : l’application n’utilise aucun outil de mesure ni cookie publicitaire. Seuls le cookie `refresh_token` (HttpOnly), `localStorage` (profil, session, préférence de menu, choix de consentement), IndexedDB et le cache PWA sont nécessaires au fonctionnement et exemptés de consentement.
