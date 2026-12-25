@@ -12,7 +12,7 @@ export const Button = forwardRef(function Button(
   { variant = 'primary', size = 'md', className = '', type = 'button', children, ...props },
   ref,
 ) {
-  const sizing = size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '';
+  const sizing = size === 'xs' ? 'btn-xs min-h-8' : size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '';
   return (
     <button
       ref={ref}

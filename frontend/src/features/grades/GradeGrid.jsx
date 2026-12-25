@@ -1,8 +1,10 @@
 import { useRef } from 'react';
+import { Trash2 } from 'lucide-react';
+import { Button } from '../../components/Button.jsx';
 import { GradeCell } from './GradeCell.jsx';
 
 /** Grille de saisie : en-têtes et colonne des noms fixes, Entrée = élève suivant. */
-export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, disabled = false }) {
+export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, onDeleteAssessment, disabled = false }) {
   const inputs = useRef({});
 
   function focusNext(studentIndex, assessmentIndex) {
@@ -23,8 +25,25 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, d
             <th className="sticky-left sticky-top min-w-44">Élève</th>
             {assessments.map((assessment) => (
               <th key={assessment.id} className="sticky-top whitespace-nowrap">
-                {assessment.label}
-                <span className="ml-1 text-xs font-normal text-base-content/60">/{assessment.max_score}</span>
+                <div className="flex items-center justify-between gap-1">
+                  <span>
+                    {assessment.label}
+                    <span className="ml-1 text-xs font-normal text-base-content/60">/{assessment.max_score}</span>
+                  </span>
+                  {onDeleteAssessment && (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      className="text-error"
+                      aria-label={`Supprimer l’évaluation ${assessment.label}`}
+                      title="Supprimer cette évaluation"
+                      disabled={disabled}
+                      onClick={() => onDeleteAssessment(assessment)}
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
               </th>
             ))}
           </tr>

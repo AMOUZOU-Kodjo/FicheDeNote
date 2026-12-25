@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
@@ -21,6 +22,7 @@ export function GradesPage() {
   const navigate = useNavigate();
   const showToast = useToast();
   const [assessmentOpen, setAssessmentOpen] = useState(false);
+  const [toDelete, setToDelete] = useState(null);
 
   const saved = profile.lastSaisie ?? {};
   const classId = classes.find((c) => c.id === (params.get('course') ? courses.find((co) => co.id === params.get('course'))?.class_id : saved.classId))?.id ?? classes[0]?.id;
@@ -93,6 +95,27 @@ export function GradesPage() {
     }
   }
 
+  async function confirmDeleteAssessment() {
+    const assessment = toDelete;
+    if (!assessment) return;
+    try {
+      const deleted = await repos.assessment.remove(assessment.id);
+      setToDelete(null);
+      showToast(`Évaluation « ${assessment.label} » supprimée. Les notes associées restent archivées localement.`, {
+        undo: async () => {
+          try {
+            await repos.assessment.save({ ...deleted, deleted_at: null });
+          } catch (e) {
+            showToast(e?.userMessage ?? 'Impossible d’annuler la suppression.', { tone: 'error' });
+          }
+        },
+      });
+    } catch (e) {
+      setToDelete(null);
+      showToast(e?.userMessage ?? 'Impossible de supprimer cette évaluation.', { tone: 'error' });
+    }
+  }
+
   return (
     <>
       <PageHeader title="Saisie des notes" subtitle="Chaque note est écrite immédiatement sur l'appareil." />
@@ -137,10 +160,23 @@ export function GradesPage() {
             />
           ) : (
             <>
-              <div className="mb-3 lg:hidden">
-                <Select name="assessment_id" label="Évaluation" value={mobileAssessmentId ?? ''}
-                  onChange={(e) => select({ assessmentId: e.target.value })}
-                  options={classAssessments.map((a) => ({ value: a.id, label: `${a.label} (/${a.max_score})` }))} />
+              <div className="mb-3 flex items-end gap-2 lg:hidden">
+                <div className="flex-1">
+                  <Select name="assessment_id" label="Évaluation" value={mobileAssessmentId ?? ''}
+                    onChange={(e) => select({ assessmentId: e.target.value })}
+                    options={classAssessments.map((a) => ({ value: a.id, label: `${a.label} (/${a.max_score})` }))} />
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-error"
+                  aria-label="Supprimer l’évaluation sélectionnée"
+                  title="Supprimer cette évaluation"
+                  disabled={periodClosed || !mobileAssessment}
+                  onClick={() => mobileAssessment && setToDelete(mobileAssessment)}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
               </div>
               <div className="hidden lg:block">
                 <GradeGrid
@@ -148,6 +184,7 @@ export function GradesPage() {
                   assessments={classAssessments}
                   gradesByKey={gradesByKey}
                   onGradeChange={handleGradeChange}
+                  onDeleteAssessment={setToDelete}
                   disabled={periodClosed}
                 />
               </div>
@@ -170,6 +207,15 @@ export function GradesPage() {
         courseId={courseId}
         periodId={periodId}
         repos={repos}
+      />
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Supprimer l’évaluation"
+        message={`Supprimer « ${toDelete?.label ?? ''} » et ses notes ? Les notes associées restent archivées sur l’appareil et cette action peut être annulée. Les moyennes seront recalculées sans cette évaluation.`}
+        confirmLabel="Supprimer"
+        danger
+        onCancel={() => setToDelete(null)}
+        onConfirm={confirmDeleteAssessment}
       />
     </>
   );
