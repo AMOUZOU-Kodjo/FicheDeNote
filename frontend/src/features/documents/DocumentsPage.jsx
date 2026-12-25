@@ -1,11 +1,17 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { FileSpreadsheet, FileText } from 'lucide-react';
+import {
+  BarChart3,
+  CalendarRange,
+  FileSpreadsheet,
+  FileText,
+  Lock,
+  UserRound,
+} from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
-import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
 import { formatScore } from '../../config/labels.js';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -20,10 +26,30 @@ import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
 import { TemplateEditor } from './TemplateEditor.jsx';
 
 const DOC_TYPES = [
-  { value: 'period-sheet', label: 'Fiche de notes (classe / matière / période)' },
-  { value: 'annual-summary', label: 'Récapitulatif annuel (classe / matière)' },
-  { value: 'student-report', label: 'Relevé individuel (élève)' },
-  { value: 'statistics-report', label: 'Rapport statistique' },
+  {
+    value: 'period-sheet',
+    label: 'Fiche de notes',
+    hint: 'Classe · matière · période',
+    icon: FileText,
+  },
+  {
+    value: 'annual-summary',
+    label: 'Récapitulatif annuel',
+    hint: 'Toutes les périodes de l’année',
+    icon: CalendarRange,
+  },
+  {
+    value: 'student-report',
+    label: 'Relevé individuel',
+    hint: 'Un élève en détail',
+    icon: UserRound,
+  },
+  {
+    value: 'statistics-report',
+    label: 'Rapport statistique',
+    hint: 'Effectifs, moyennes, répartition',
+    icon: BarChart3,
+  },
 ];
 
 export function DocumentsPage() {
@@ -110,6 +136,8 @@ export function DocumentsPage() {
     && (!needsStudent || Boolean(student))
     && (docType !== 'annual-summary' || Boolean(annual));
 
+  const activeDoc = DOC_TYPES.find((item) => item.value === docType) ?? DOC_TYPES[0];
+
   async function handleExport(kind) {
     if (!canExport) return;
     setBusy(kind);
@@ -126,7 +154,7 @@ export function DocumentsPage() {
       }
       showToast(kind === 'pdf' ? 'Document PDF enregistré sur l’appareil.' : 'Classeur Excel enregistré sur l’appareil.');
     } catch (cause) {
-      showToast(`Export impossible : ${cause.message}`, 'error');
+      showToast(`Export impossible : ${cause.message}`, { tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -134,7 +162,18 @@ export function DocumentsPage() {
 
   return (
     <>
-      <PageHeader title="Documents" subtitle="Fiches et rapports générés sur l’appareil, sans réseau." />
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-base-content">Documents</h1>
+          <p className="mt-1 text-sm text-base-content/70">
+            Fiches, relevés et rapports générés sur l’appareil, sans réseau.
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => document.getElementById('modele')?.scrollIntoView({ behavior: 'smooth' })}>
+          Personnaliser le modèle
+        </Button>
+      </div>
+
       {classes.length === 0 || classCourses.length === 0 || yearPeriods.length === 0 ? (
         <EmptyState
           icon={FileText}
@@ -145,11 +184,41 @@ export function DocumentsPage() {
         />
       ) : (
         <div className="space-y-6">
-          <Card>
+          <section>
+            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/60">1 · Quel document souhaitez-vous ?</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Select name="doc_type" label="Document" value={docType}
-                onChange={(event) => setDocType(event.target.value)}
-                options={DOC_TYPES} />
+              {DOC_TYPES.map(({ value, label, hint, icon: Icon }) => {
+                const active = value === docType;
+                return (
+                  <Button
+                    key={value}
+                    size="lg"
+                    aria-pressed={active}
+                    onClick={() => setDocType(value)}
+                    variant={active ? 'primary' : 'outline'}
+                    className={`h-auto min-h-24 justify-start rounded-box px-4 py-3 text-left shadow-sm ${
+                      active ? '' : 'border-base-300 hover:border-primary/40 hover:bg-primary/5'
+                    }`}
+                  >
+                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-field ${
+                      active ? 'bg-primary-content/15' : 'bg-primary/10 text-primary'
+                    }`}>
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold">{label}</span>
+                      <span className={`block text-xs font-normal ${active ? 'text-primary-content/80' : 'text-base-content/60'}`}>
+                        {hint}
+                      </span>
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+          </section>
+
+          <Card title="2 · Contexte du document" description={`${activeDoc.label} — sélectionnez la classe, le cours${needsPeriod ? ' et la période' : ''}${needsStudent ? ' et l’élève' : ''}.`}>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Select name="class_id" label="Classe" value={classId}
                 onChange={(event) => select({ classId: event.target.value, courseId: null })}
                 options={classes.map((item) => ({ value: item.id, label: item.name }))} />
@@ -170,20 +239,38 @@ export function DocumentsPage() {
                   options={classStudents.map((item) => ({ value: item.id, label: `${item.last_name} ${item.first_names}` }))} />
               )}
             </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-200/50 px-3 py-2.5 text-xs">
+              <span className="font-bold text-base-content">{[classGroup?.name, subject?.name].filter(Boolean).join(' · ') || '—'}</span>
+              {needsPeriod && <span className="badge badge-sm badge-ghost">Période {period?.order ?? '—'}</span>}
+              {needsStudent && student && <span className="badge badge-sm badge-ghost">{student.last_name} {student.first_names}</span>}
+              <span className="badge badge-sm badge-ghost">{classStudents.length} élève{classStudents.length > 1 ? 's' : ''}</span>
+              {sheet && <span className="badge badge-sm badge-outline text-primary">Moyenne {formatScore(sheet.statistics.class_average)} /20</span>}
+              {closed && (
+                <span className="badge badge-sm badge-warning gap-1">
+                  <Lock className="size-3" aria-hidden="true" /> Résultats figés
+                </span>
+              )}
+            </div>
           </Card>
 
-          <Card title="Exporter" description={sheet
-            ? `${meta.class_name} — ${meta.subject_name} · ${needsPeriod ? `Période ${meta.period_order} · ` : ''}${sheet.statistics.effectif} élève(s) · moyenne de classe ${formatScore(sheet.statistics.class_average)}`
-            : 'Aucun document disponible.'}>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => handleExport('pdf')} disabled={!canExport || busy !== null}>
-                <FileText className="size-4" aria-hidden="true" />
-                {busy === 'pdf' ? 'Génération…' : 'Télécharger le PDF'}
+          <Card
+            className="border-l-4 border-l-primary"
+            title="3 · Télécharger"
+            description={sheet
+              ? `A4 portrait · ${meta.class_name} — ${meta.subject_name}${needsPeriod ? ` · Période ${meta.period_order}` : ''} · coefficient ${meta.coefficient}`
+              : 'Sélectionnez un contexte pour activer l’export.'}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={() => handleExport('pdf')} disabled={!canExport || busy !== null}>
+                <FileText className="size-5" aria-hidden="true" />
+                {busy === 'pdf' ? 'Génération du PDF…' : 'Télécharger le PDF'}
               </Button>
-              <Button variant="outline" onClick={() => handleExport('excel')} disabled={!canExport || busy !== null}>
-                <FileSpreadsheet className="size-4" aria-hidden="true" />
-                {busy === 'excel' ? 'Génération…' : 'Télécharger le classeur Excel'}
+              <Button size="lg" variant="outline" onClick={() => handleExport('excel')} disabled={!canExport || busy !== null}>
+                <FileSpreadsheet className="size-5" aria-hidden="true" />
+                {busy === 'excel' ? 'Génération du classeur…' : 'Télécharger le classeur Excel'}
               </Button>
+              <span className="text-xs text-base-content/60">Généré localement avec le moteur de calcul du carnet.</span>
             </div>
           </Card>
 

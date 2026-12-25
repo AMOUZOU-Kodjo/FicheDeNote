@@ -1,8 +1,8 @@
 import { Button } from './Button.jsx';
 
-export function EmptyState({ title, description, actionLabel, onAction, icon: Icon }) {
+export function EmptyState({ title, description, actionLabel, onAction, icon: Icon, className = '' }) {
   return (
-    <div className="rounded-box border border-dashed border-base-300 bg-base-100 p-6 text-center sm:p-8">
+    <div className={`rounded-box border border-dashed border-base-300 bg-base-100 p-6 text-center sm:p-8 ${className}`}>
       {Icon && (
         <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-base-200">
           <Icon className="size-7 text-primary" aria-hidden="true" />

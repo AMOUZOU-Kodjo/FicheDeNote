@@ -1,62 +1,76 @@
 import { useState } from 'react';
-import { Users } from 'lucide-react';
-import { Plus, Trash2 } from 'lucide-react';
+import { ClipboardPenLine, Plus, School, Trash2, Users } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx';
-import { EmptyState } from '../../components/EmptyState.jsx';
 import { Input } from '../../components/Input.jsx';
 import { Modal } from '../../components/Modal.jsx';
-import { Select } from '../../components/Select.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export function ClassManager({ schoolYears, classes, students, repos, onManageStudents }) {
+export function ClassManager({ activeYear, classes, students, courses, repos, onManageStudents, onOpenSaisie }) {
   const showToast = useToast();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [yearId, setYearId] = useState('');
   const [toDelete, setToDelete] = useState(null);
 
   async function save(event) {
     event.preventDefault();
-    if (!name.trim() || !yearId) return;
-    await repos.class_group.save({ year_id: yearId, name: name.trim() });
+    if (!name.trim()) return;
+    const saved = await repos.class_group.save({ year_id: activeYear.id, name: name.trim() });
     setName('');
     setOpen(false);
-    showToast('Classe enregistrée sur l’appareil.');
+    showToast(`Classe « ${saved.name} » créée.`);
   }
 
-  const canCreate = schoolYears.length > 0;
   return (
     <Card
-      title="Classes"
+      title={`Classes · ${activeYear.label}`}
+      description="Chaque classe regroupe ses élèves et ses cours."
       actions={
-        <Button size="sm" onClick={() => { setYearId(schoolYears[0]?.id ?? ''); setOpen(true); }} disabled={!canCreate}>
+        <Button size="sm" onClick={() => setOpen(true)}>
           <Plus className="size-4" aria-hidden="true" /> Classe
         </Button>
       }
     >
-      {!canCreate ? (
-        <EmptyState title="Créez d'abord une année scolaire" description="Une classe appartient à une année scolaire." />
-      ) : classes.length === 0 ? (
-        <p className="text-sm text-base-content/70">Aucune classe pour le moment.</p>
+      {classes.length === 0 ? (
+        <p className="rounded-box border border-dashed border-base-300 bg-base-200/30 p-4 text-center text-sm text-base-content/70">
+          Aucune classe pour cette année. Créez votre première classe.
+        </p>
       ) : (
-        <ul className="divide-y divide-base-300">
+        <ul className="space-y-2.5">
           {classes.map((classGroup) => {
-            const year = schoolYears.find((item) => item.id === classGroup.year_id);
-            const count = students.filter((student) => student.class_id === classGroup.id).length;
+            const studentCount = students.filter((student) => student.class_id === classGroup.id).length;
+            const courseCount = courses.filter((course) => course.class_id === classGroup.id).length;
             return (
-              <li key={classGroup.id} className="flex flex-col items-stretch gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="font-semibold">{classGroup.name}</p>
-                  <p className="text-xs text-base-content/70">{year?.label ?? 'Année inconnue'} · {count} élève(s)</p>
+              <li key={classGroup.id} className="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-base-100 p-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+                    <School className="size-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-base-content">{classGroup.name}</p>
+                    <p className="mt-0.5 text-xs text-base-content/60">
+                      {studentCount} élève{studentCount > 1 ? 's' : ''} · {courseCount} cours
+                    </p>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" aria-label={`Gérer les élèves de ${classGroup.name}`} onClick={() => onManageStudents(classGroup.id)}>
-                    <Users className="size-4" aria-hidden="true" /> Élèves
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button size="xs" variant="outline" onClick={() => onManageStudents(classGroup.id)}>
+                    <Users className="size-3.5" aria-hidden="true" /> Élèves
                   </Button>
-                  <Button size="sm" variant="ghost" aria-label={`Supprimer ${classGroup.name}`} onClick={() => setToDelete(classGroup)}>
-                    <Trash2 className="size-4" aria-hidden="true" />
+                  {courseCount > 0 && (
+                    <Button size="xs" variant="ghost" onClick={() => onOpenSaisie(classGroup.id)}>
+                      <ClipboardPenLine className="size-3.5" aria-hidden="true" /> Saisir
+                    </Button>
+                  )}
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    className="text-error/70 hover:text-error"
+                    aria-label={`Supprimer ${classGroup.name}`}
+                    onClick={() => setToDelete(classGroup)}
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </li>
@@ -66,25 +80,24 @@ export function ClassManager({ schoolYears, classes, students, repos, onManageSt
       )}
 
       <Modal open={open} title="Nouvelle classe" onClose={() => setOpen(false)}
-        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="class-form">Enregistrer</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit" form="class-form">Créer la classe</Button></>}>
         <form id="class-form" onSubmit={save} className="space-y-4">
-          <Select name="year_id" label="Année scolaire" value={yearId} onChange={(e) => setYearId(e.target.value)}
-            options={schoolYears.map((year) => ({ value: year.id, label: year.label }))} required />
+          <p className="text-xs text-base-content/60">Année scolaire : <span className="font-semibold text-base-content">{activeYear.label}</span></p>
           <Input name="name" label="Nom de la classe" value={name} onChange={(e) => setName(e.target.value)} placeholder="6e A" required />
         </form>
       </Modal>
 
       <ConfirmDialog
         open={toDelete !== null}
-        title="Supprimer la classe"
-        message={`Supprimer ${toDelete?.name ?? ''} ? Les élèves et notes associés restent archivés localement et cette action peut être annulée.`}
+        title="Supprimer la classe ?"
+        message={`Supprimer « ${toDelete?.name ?? ''} » ? Les élèves et notes associés restent archivés sur l’appareil et cette action peut être annulée.`}
         confirmLabel="Supprimer"
         danger
         onCancel={() => setToDelete(null)}
         onConfirm={async () => {
           const deleted = await repos.class_group.remove(toDelete.id);
           setToDelete(null);
-          showToast(`${toDelete.name} supprimée.`, {
+          showToast(`Classe « ${deleted.name} » supprimée.`, {
             undo: () => repos.class_group.save({ ...deleted, deleted_at: undefined }),
           });
         }}
