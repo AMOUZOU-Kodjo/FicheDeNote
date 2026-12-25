@@ -32,21 +32,21 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, o
       <table className="table table-sm w-max border-collapse">
         <thead className="bg-base-200/80">
           <tr>
-            <th className="sticky-left sticky-top min-w-52 border-b border-r border-base-300 px-3 py-3 text-xs font-bold uppercase tracking-wide text-base-content/70">
+            <th className="sticky-left sticky-top min-w-48 border-b border-r border-base-300 px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-base-content/70">
               Élève
             </th>
             {assessments.map((assessment) => (
-              <th key={assessment.id} className="sticky-top border-b border-r border-base-300 px-3 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-left">
-                    <span className="block whitespace-nowrap text-xs font-bold text-base-content">{assessment.label}</span>
-                    <span className="badge badge-ghost badge-xs mt-0.5 font-normal text-base-content/70">/{assessment.max_score}</span>
-                  </div>
+              <th key={assessment.id} className="sticky-top border-b border-r border-base-300 px-2 py-2">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="whitespace-nowrap text-xs font-bold text-base-content">
+                    {assessment.label}
+                    <span className="ml-1 font-normal text-base-content/50">/{assessment.max_score}</span>
+                  </span>
                   {onDeleteAssessment && (
                     <Button
                       size="xs"
                       variant="ghost"
-                      className="text-error/70 hover:text-error"
+                      className="text-error/60 hover:text-error"
                       aria-label={`Supprimer l’évaluation ${assessment.label}`}
                       title="Supprimer cette évaluation"
                       disabled={disabled}
@@ -63,9 +63,9 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, o
         <tbody>
           {students.map((student, studentIndex) => (
             <tr key={student.id} className="transition-colors even:bg-base-200/30 hover:bg-primary/5">
-              <th className="sticky-left border-b border-r border-base-300 px-3 py-2 font-medium">
+              <th className="sticky-left border-b border-r border-base-300 px-3 py-1.5 font-medium">
                 <div className="flex items-center gap-2">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
                     {initials(student)}
                   </span>
                   <span className="whitespace-nowrap text-sm text-base-content">
@@ -77,7 +77,7 @@ export function GradeGrid({ students, assessments, gradesByKey, onGradeChange, o
                 </div>
               </th>
               {assessments.map((assessment, assessmentIndex) => (
-                <td key={assessment.id} className="border-b border-r border-base-300 px-3 py-2">
+                <td key={assessment.id} className="border-b border-r border-base-300 px-2 py-1.5">
                   <GradeCell
                     grade={gradesByKey[`${assessment.id}\u0000${student.id}`]}
                     maxScore={assessment.max_score}

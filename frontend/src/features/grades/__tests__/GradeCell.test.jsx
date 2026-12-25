@@ -18,12 +18,11 @@ describe('GradeCell', () => {
     expect(screen.getByRole('alert').textContent).toContain('Note entre 0 et 20');
   });
 
-  it('permet de choisir une absence non justifiée ou justifiée', () => {
+  it('permet de choisir une absence non justifiée ou justifiée depuis le menu de statut', () => {
     const onChange = vi.fn();
     render(<GradeCell grade={{ value: null, status: GRADE_STATUSES.PRESENT }} maxScore={20} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText('Statut de la note'), {
-      target: { value: GRADE_STATUSES.ABSENT_UNJUSTIFIED },
-    });
+    fireEvent.click(screen.getByLabelText('Statut de la note'));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Absence non justifiée/ }));
     expect(onChange).toHaveBeenCalledWith({ value: null, status: GRADE_STATUSES.ABSENT_UNJUSTIFIED });
   });
 });
