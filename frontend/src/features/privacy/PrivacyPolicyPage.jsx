@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/Card.jsx';
+import { LegalTable } from '../../components/LegalTable.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { PRIVACY_CONTACT_EMAIL } from '../../config/privacy.js';
 
@@ -10,31 +11,6 @@ const SECTIONS = [
   { id: 'duree', label: 'Durées de conservation' },
   { id: 'suppression', label: 'Suppression et contact' },
 ];
-
-function Table({ headers, rows }) {
-  return (
-    <div className="overflow-x-auto rounded-field border border-base-300">
-      <table className="table table-sm w-full min-w-[36rem] text-sm">
-        <thead>
-          <tr className="bg-base-200/70 text-base-content">
-            {headers.map((header) => <th key={header} className="whitespace-nowrap font-semibold">{header}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index} className="align-top">
-              {row.map((cell, cellIndex) => (
-                <td key={cellIndex} className={cellIndex === 0 ? 'font-medium text-base-content' : 'text-base-content/80'}>
-                  {cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 export function PrivacyPolicyPage() {
   return (
@@ -64,7 +40,7 @@ export function PrivacyPolicyPage() {
           title="1. Données que le site collecte vraiment"
           description="Liste exhaustive des formulaires et saisies de l’application ; aucun autre champ n’est demandé."
         >
-          <Table
+          <LegalTable
             headers={['Formulaire / écran', 'Données saisies', 'Pourquoi', 'Où elles vont']}
             rows={[
               [
@@ -117,6 +93,12 @@ export function PrivacyPolicyPage() {
               ],
             ]}
           />
+          <p className="mt-3 text-sm text-base-content/80">
+            Un bandeau de consentement vous propose « Accepter » et « Refuser » avec la même visibilité. Aucun traceur
+            non essentiel n’est chargé avant votre accord, et le refus ne limite aucune fonctionnalité. Vous pouvez
+            changer d’avis à tout moment depuis le lien « Gérer les cookies » dans le pied de page ; votre choix est
+            mémorisé 6 mois puis renouvelé.
+          </p>
           <p className="mt-3 text-xs text-base-content/70">
             Les élèves pouvant être mineurs, ne saisissez que les champs nécessaires : la date de naissance et le matricule restent facultatifs.
             Les demandes de suppression concernant un élève peuvent être adressées à la même adresse de contact.
@@ -128,7 +110,7 @@ export function PrivacyPolicyPage() {
           title="2. Cookies et stockage sur votre appareil"
           description="Un seul cookie de session et des stockages locaux nécessaires au fonctionnement hors ligne."
         >
-          <Table
+          <LegalTable
             headers={['Nom', 'Type', 'Durée', 'Finalité']}
             rows={[
               [
@@ -205,7 +187,7 @@ export function PrivacyPolicyPage() {
           title="4. Combien de temps les données sont conservées"
           description="Aucune purge automatique n’est programmée ; la suppression est explicite."
         >
-          <Table
+          <LegalTable
             headers={['Données', 'Durée', 'Fin de conservation']}
             rows={[
               [

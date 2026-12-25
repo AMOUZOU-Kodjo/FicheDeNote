@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { CookieConsentBanner } from '../components/CookieConsentBanner.jsx';
+import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSidebar } from '../hooks/useSidebar.js';
 import { getRepositories } from '../db/repositories.js';
 import { UpdateBanner } from '../pwa/UpdateBanner.jsx';
@@ -12,6 +14,8 @@ import { Topbar } from './Topbar.jsx';
 export function AppLayout() {
   const sidebar = useSidebar();
   const navigate = useNavigate();
+  const location = useLocation();
+  usePageMeta(location.pathname);
   const repos = getRepositories();
   const pendingCount = useLiveQuery(() => repos.pendingOutboxCount(), [repos], 0);
   const conflictCount = useLiveQuery(() => repos.conflictCount(), [repos], 0);
@@ -50,6 +54,7 @@ export function AppLayout() {
         </main>
         <Footer />
       </div>
+      <CookieConsentBanner />
     </div>
   );
 }

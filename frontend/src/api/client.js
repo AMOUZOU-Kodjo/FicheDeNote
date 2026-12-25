@@ -1,4 +1,23 @@
-const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+import { isLocalOrPrivateHost } from '../config/https.js';
+
+const CONFIGURED_API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
+
+// En production, une URL d'API configurée en HTTP sur un domaine public est élevée en HTTPS.
+function resolveApiBase(value) {
+  if (import.meta.env.PROD && value.startsWith('http://')) {
+    try {
+      const url = new URL(value);
+      if (!isLocalOrPrivateHost(url.hostname)) {
+        return `https://${url.host}${url.pathname.replace(/\/$/, '')}`;
+      }
+    } catch {
+      return value;
+    }
+  }
+  return value;
+}
+
+const API_BASE = resolveApiBase(CONFIGURED_API_BASE);
 const SESSION_KEY = 'carnet-notes:session';
 
 export function loadSession() {

@@ -5,6 +5,7 @@ import { ClassesPage } from './features/classes/ClassesPage.jsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.jsx';
 import { DocumentsPage } from './features/documents/DocumentsPage.jsx';
 import { GradesPage } from './features/grades/GradesPage.jsx';
+import { TermsPage } from './features/legal/TermsPage.jsx';
 import { PrivacyPolicyPage } from './features/privacy/PrivacyPolicyPage.jsx';
 import { ResultsPage } from './features/results/ResultsPage.jsx';
 import { SettingsPage } from './features/settings/SettingsPage.jsx';
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="/results" element={<ResultsPage />} />
             <Route path="/documents" element={<DocumentsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/conditions-generales" element={<TermsPage />} />
             <Route path="/politique-de-confidentialite" element={<PrivacyPolicyPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
