@@ -5,6 +5,7 @@ import { useSidebar } from '../hooks/useSidebar.js';
 import { getRepositories } from '../db/repositories.js';
 import { UpdateBanner } from '../pwa/UpdateBanner.jsx';
 import { useSync } from '../hooks/useSync.js';
+import { Footer } from './Footer.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { Topbar } from './Topbar.jsx';
 
@@ -47,6 +48,7 @@ export function AppLayout() {
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
+        <Footer />
       </div>
     </div>
   );

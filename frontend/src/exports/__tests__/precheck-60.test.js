@@ -1,5 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import ExcelJS from 'exceljs';
 import {
@@ -130,8 +129,6 @@ describe('pré-contrôle M7 : 60 élèves de bout en bout', () => {
       expect(doc.internal.pages[page].length).toBeGreaterThan(1);
     }
 
-    // Fichier réel à ouvrir pour le contrôle visuel de l'enseignant.
-    await writeFile(resolve(process.cwd(), '..', 'precheck-60-fiche.pdf'), Buffer.from(doc.output('arraybuffer')));
     console.log(`[pré-contrôle 60] fiche PDF : ${pages} pages, ${Math.round(bytes / 1024)} Ko, ${elapsed} ms`);
   }, 60000);
 
