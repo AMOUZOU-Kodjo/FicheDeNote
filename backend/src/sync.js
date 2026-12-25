@@ -49,6 +49,55 @@ function asResult(op, outcome) {
   return { op_id: op?.op_id ?? null, entity: op?.entity ?? null, id: op?.id ?? null, ...outcome };
 }
 
+function parseEntityData(row) {
+  if (!row?.data) return null;
+  try { return JSON.parse(row.data); } catch { return null; }
+}
+
+function periodIsClosedEntity(entity) {
+  return entity?.status === 'closed';
+}
+
+function getPeriodEntity(db, teacherId, periodId) {
+  if (!periodId) return null;
+  const row = getEntity(db, 'period', teacherId, periodId);
+  return parseEntityData(row);
+}
+
+function getAssessmentPeriod(db, teacherId, assessmentId) {
+  if (!assessmentId) return null;
+  const row = getEntity(db, 'assessment', teacherId, assessmentId);
+  const assessment = parseEntityData(row);
+  return getPeriodEntity(db, teacherId, assessment?.period_id);
+}
+
+function closedPeriodReason(db, teacher, op, entity, current) {
+  if (op.entity === 'period') {
+    const currentEntity = parseEntityData(current);
+    // Allow reopening a closed period (status closed -> open). Any other change to a closed period is rejected.
+    if (periodIsClosedEntity(currentEntity) && entity?.status !== 'open') return 'period_closed';
+    // Also disallow creating a period directly as closed without snapshot? not needed.
+    return null;
+  }
+  if (op.entity === 'assessment') {
+    const currentEntity = parseEntityData(current);
+    const targetPeriod = getPeriodEntity(db, teacher.id, entity?.period_id);
+    if (periodIsClosedEntity(targetPeriod)) return 'period_closed';
+    const sourcePeriod = getPeriodEntity(db, teacher.id, currentEntity?.period_id);
+    if (periodIsClosedEntity(sourcePeriod)) return 'period_closed';
+    return null;
+  }
+  if (op.entity === 'grade') {
+    const targetPeriod = getAssessmentPeriod(db, teacher.id, entity?.assessment_id);
+    if (periodIsClosedEntity(targetPeriod)) return 'period_closed';
+    const currentEntity = parseEntityData(current);
+    const sourcePeriod = getAssessmentPeriod(db, teacher.id, currentEntity?.assessment_id);
+    if (periodIsClosedEntity(sourcePeriod)) return 'period_closed';
+    return null;
+  }
+  return null;
+}
+
 function applyOperation(db, teacher, op) {
   if (!isObject(op) || typeof op.op_id !== 'string' || typeof op.entity !== 'string' || typeof op.id !== 'string') {
     return asResult(op, reject('invalid_operation'));
@@ -107,6 +156,12 @@ function applyOperation(db, teacher, op) {
   if (ownershipError) {
     recordAppliedOp(db, { teacher_id: teacher.id, op_id: op.op_id, entity: op.entity, entity_id: op.id, status: 'rejected', version: null, server_seq: null, reason: ownershipError, data: null, created_at: now() });
     return asResult(op, reject(ownershipError));
+  }
+
+  const closedReason = closedPeriodReason(db, teacher, op, entity, current);
+  if (closedReason) {
+    recordAppliedOp(db, { teacher_id: teacher.id, op_id: op.op_id, entity: op.entity, entity_id: op.id, status: 'rejected', version: null, server_seq: null, reason: closedReason, data: null, created_at: now() });
+    return asResult(op, reject(closedReason));
   }
 
   const seq = nextSeq(db, teacher.id);

@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
-import { GRADE_STATUSES, computePeriodSheet } from '../../domain/index.js';
+import { GRADE_STATUSES, computePeriodSheet, resolvePeriodSheet } from '../../domain/index.js';
 import { createDatabase } from '../database.js';
 import { createRepositories } from '../repositories.js';
 import { gradeId } from '../uuid.js';
@@ -191,5 +191,42 @@ describe('stockage local Dexie', () => {
     const repos = createRepositories(upgraded);
     expect((await repos.student.get('s-legacy')).last_name).toBe('Awa');
     expect(await upgraded.template.where('name').equals('defaut').count()).toBe(1);
+  });
+
+  it('bloque les modifications sur une période clôturée et conserve le snapshot figé', async () => {
+    const db = openDb('teacher-m6-close');
+    const repos = createRepositories(db);
+    const year = await repos.school_year.save({ label: '2026-2027' });
+    const period = await repos.period.save({ year_id: year.id, order: 1, weight: 1, status: 'open' });
+    const classGroup = await repos.class_group.save({ year_id: year.id, name: '6e A' });
+    const subject = await repos.subject.save({ name: 'Maths' });
+    const course = await repos.course.save({ class_id: classGroup.id, subject_id: subject.id, coefficient: 4, formula: 'default' });
+    const student = await repos.student.save({ class_id: classGroup.id, last_name: 'A', first_names: 'B', sex: 'M' });
+    const i1 = await repos.assessment.save({ course_id: course.id, period_id: period.id, type: 'interrogation', label: 'I1', max_score: 20 });
+    const c = await repos.assessment.save({ course_id: course.id, period_id: period.id, type: 'composition', label: 'Compo', max_score: 20 });
+    await repos.saveGrade({ assessment_id: i1.id, student_id: student.id, value: 14 });
+    await repos.saveGrade({ assessment_id: c.id, student_id: student.id, value: 15 });
+
+    const closed = await repos.closePeriod(period.id);
+    expect(closed.status).toBe('closed');
+    expect(closed.snapshot).toBeTruthy();
+    expect(closed.snapshot.courses[course.id].sheet.rows[0].moyenne).toBe(14.5);
+
+    await expect(repos.saveGrade({ assessment_id: c.id, student_id: student.id, value: 0 })).rejects.toMatchObject({ message: 'period_closed' });
+    await expect(repos.assessment.save({ course_id: course.id, period_id: period.id, type: 'devoir', label: 'D1', max_score: 20 })).rejects.toMatchObject({ message: 'period_closed' });
+
+    const assessments = await repos.assessment.listBy('course_id', course.id);
+    const grades = await db.table('grade').toArray();
+    const live = computePeriodSheet({ course, period: closed, students: [student], assessments, grades });
+    const resolved = resolvePeriodSheet({ period: closed, courseId: course.id, liveSheet: live });
+    expect(resolved.source).toBe('snapshot');
+    expect(resolved.sheet.rows[0].moyenne).toBe(14.5);
+
+    const reopened = await repos.reopenPeriod(period.id);
+    expect(reopened.status).toBe('open');
+    await repos.saveGrade({ assessment_id: c.id, student_id: student.id, value: 10 }); // now allowed
+    const gradesAfter = await db.table('grade').toArray();
+    const liveAfter = computePeriodSheet({ course, period: reopened, students: [student], assessments, grades: gradesAfter });
+    expect(liveAfter.rows[0].moyenne).toBe(12);
   });
 });

@@ -144,3 +144,46 @@ test('push rejects foreign ownership reference', async (t) => {
   assert.equal(bad.json.results[0].status, 'rejected');
   assert.equal(bad.json.results[0].reason, 'foreign_owner_mismatch');
 });
+
+test('push rejects changes on a closed period but allows reopening', async (t) => {
+  const { server, base } = await startServer();
+  t.after(() => server.close());
+  const a = await register(base, 'close@example.com');
+  const token = a.json.access_token;
+
+  const setup = [
+    { op_id: 'y1', entity: 'school_year', id: 'y1', base_version: null, data: { id: 'y1', label: '2026-2027' } },
+    { op_id: 'p1', entity: 'period', id: 'p1', base_version: null, data: { id: 'p1', year_id: 'y1', order: 1, weight: 1, status: 'open' } },
+    { op_id: 'c1', entity: 'class_group', id: 'c1', base_version: null, data: { id: 'c1', year_id: 'y1', name: '6e A' } },
+    { op_id: 's1', entity: 'subject', id: 's1', base_version: null, data: { id: 's1', name: 'Maths' } },
+    { op_id: 'co1', entity: 'course', id: 'co1', base_version: null, data: { id: 'co1', class_id: 'c1', subject_id: 's1', coefficient: 1, formula: 'default' } },
+    { op_id: 'st1', entity: 'student', id: 'st1', base_version: null, data: { id: 'st1', class_id: 'c1', last_name: 'A', first_names: 'B' } },
+    { op_id: 'as1', entity: 'assessment', id: 'as1', base_version: null, data: { id: 'as1', course_id: 'co1', period_id: 'p1', type: 'interrogation', label: 'I1', max_score: 20 } },
+    { op_id: 'g1', entity: 'grade', id: 'g1', base_version: null, data: { id: 'g1', assessment_id: 'as1', student_id: 'st1', value: 12, status: 'present' } },
+  ];
+  const ok = await request(base, '/api/v1/sync/push', { method: 'POST', token, body: { operations: setup } });
+  assert.equal(ok.status, 200);
+  assert.ok(ok.json.results.every((r) => r.status === 'applied'));
+
+  const close = await request(base, '/api/v1/sync/push', { method: 'POST', token, body: { operations: [
+    { op_id: 'p1-close', entity: 'period', id: 'p1', base_version: 1, data: { id: 'p1', year_id: 'y1', order: 1, weight: 1, status: 'closed', closed_at: '2026-01-01T00:00:00.000Z', snapshot: { version: 1 } } },
+  ] } });
+  assert.equal(close.json.results[0].status, 'applied');
+
+  const blockedGrade = await request(base, '/api/v1/sync/push', { method: 'POST', token, body: { operations: [
+    { op_id: 'g1-edit', entity: 'grade', id: 'g1', base_version: 1, data: { id: 'g1', assessment_id: 'as1', student_id: 'st1', value: 15, status: 'present' } },
+  ] } });
+  assert.equal(blockedGrade.json.results[0].status, 'rejected');
+  assert.equal(blockedGrade.json.results[0].reason, 'period_closed');
+
+  const blockedAssessment = await request(base, '/api/v1/sync/push', { method: 'POST', token, body: { operations: [
+    { op_id: 'as2', entity: 'assessment', id: 'as2', base_version: null, data: { id: 'as2', course_id: 'co1', period_id: 'p1', type: 'devoir', label: 'D1', max_score: 20 } },
+  ] } });
+  assert.equal(blockedAssessment.json.results[0].status, 'rejected');
+  assert.equal(blockedAssessment.json.results[0].reason, 'period_closed');
+
+  const reopen = await request(base, '/api/v1/sync/push', { method: 'POST', token, body: { operations: [
+    { op_id: 'p1-reopen', entity: 'period', id: 'p1', base_version: 2, data: { id: 'p1', year_id: 'y1', order: 1, weight: 1, status: 'open' } },
+  ] } });
+  assert.equal(reopen.json.results[0].status, 'applied');
+});

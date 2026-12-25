@@ -19,4 +19,5 @@ export {
   rankRows,
   sortStudents,
 } from './results.js';
-export { computeStatistics } from './statistics.js';
+export { computePeriodEvolution, computeStatistics } from './statistics.js';
+export { buildPeriodSnapshot, getSnapshotCourse, isPeriodClosed, periodLockMessage, resolvePeriodSheet } from './periods.js';
