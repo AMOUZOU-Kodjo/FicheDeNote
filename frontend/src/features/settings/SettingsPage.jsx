@@ -75,7 +75,7 @@ export function SettingsPage() {
                 setPassword('');
                 return result;
               } catch (e) {
-                setAuthError(e.message === 'invalid_credentials' ? 'Email ou mot de passe incorrect.' : e.message === 'email_already_used' ? 'Cet email est déjà utilisé.' : 'Impossible de contacter le serveur.');
+                setAuthError(e.message === 'invalid_credentials' ? 'Email ou mot de passe incorrect.' : e.message === 'email_already_used' ? 'Cet email est déjà utilisé : essayez de vous connecter.' : 'Impossible de contacter le serveur.');
               }
             }}>
               <div className="grid gap-4 sm:grid-cols-2">

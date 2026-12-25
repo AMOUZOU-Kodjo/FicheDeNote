@@ -12,7 +12,7 @@ export function saveSession(session) {
   else globalThis.localStorage?.removeItem(SESSION_KEY);
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function fetchOnce(path, { method, body, token }) {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     credentials: 'include',
@@ -31,6 +31,18 @@ async function request(path, { method = 'GET', body, token } = {}) {
     throw error;
   }
   return json;
+}
+
+async function request(path, options = {}) {
+  try {
+    return await fetchOnce(path, options);
+  } catch (error) {
+    // Le premier réveil d'un hébergement à froid peut couper la connexion.
+    // Une seule tentative supplémentaire ; les opérations sont idempotentes (op_id).
+    if (!(error instanceof TypeError)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return fetchOnce(path, options);
+  }
 }
 
 export const api = {
