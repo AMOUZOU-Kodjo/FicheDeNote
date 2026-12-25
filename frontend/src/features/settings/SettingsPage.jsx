@@ -75,12 +75,12 @@ export function SettingsPage() {
                 setPassword('');
                 return result;
               } catch (e) {
+                const isNetworkError = !e.status && e instanceof TypeError;
                 setAuthError(
                   e.message === 'invalid_credentials' ? 'Email ou mot de passe incorrect.'
                     : e.message === 'email_already_used' ? 'Cet email est déjà utilisé : essayez de vous connecter.'
-                      : !e.status ? 'Serveur inaccessible : il se réveille peut-être après une pause. Réessayez dans quelques secondes.'
-                        : e.status >= 500 ? 'Erreur du serveur. Réessayez dans quelques instants.'
-                          : 'Impossible de contacter le serveur.',
+                      : isNetworkError ? 'Serveur inaccessible : il se réveille peut-être après une pause. Réessayez dans quelques secondes.'
+                        : e.message || 'Impossible de contacter le serveur.',
                 );
               }
             }}>

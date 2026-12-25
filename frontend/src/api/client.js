@@ -12,16 +12,7 @@ export function saveSession(session) {
   else globalThis.localStorage?.removeItem(SESSION_KEY);
 }
 
-async function fetchOnce(path, { method, body, token }) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    credentials: 'include',
-    headers: {
-      ...(body ? { 'content-type': 'application/json' } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+async function parseResponse(res) {
   const text = await res.text();
   const json = text ? JSON.parse(text) : null;
   if (!res.ok) {
@@ -35,18 +26,29 @@ async function fetchOnce(path, { method, body, token }) {
 
 const RETRY_DELAYS_MS = [800, 2500, 6000];
 
-async function request(path, options = {}) {
+async function request(path, { method = 'GET', body, token } = {}) {
   let lastError;
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    let res;
     try {
-      return await fetchOnce(path, options);
+      res = await fetch(`${API_BASE}${path}`, {
+        method,
+        credentials: 'include',
+        headers: {
+          ...(body ? { 'content-type': 'application/json' } : {}),
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
     } catch (error) {
       lastError = error;
       // Le réveil d'un hébergement à froid (Render) peut couper les premières
       // connexions pendant plusieurs secondes ; les opérations sont idempotentes (op_id).
       if (!(error instanceof TypeError) || attempt === RETRY_DELAYS_MS.length) break;
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+      continue;
     }
+    return parseResponse(res);
   }
   throw lastError;
 }

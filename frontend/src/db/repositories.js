@@ -127,10 +127,50 @@ export function closeRepositories() {
   return db ? db.close() : Promise.resolve();
 }
 
+const LOCAL_TABLES = Object.freeze([...ENTITY_TABLES, 'outbox', 'conflicts', 'meta']);
+
+function retagRow(row, teacherId) {
+  if (!row || typeof row !== 'object') return row;
+  const next = { ...row };
+  if ('teacher_id' in next) next.teacher_id = teacherId;
+  if (next.data && typeof next.data === 'object' && 'teacher_id' in next.data) {
+    next.data = { ...next.data, teacher_id: teacherId };
+  }
+  return next;
+}
+
+/**
+ * Dexie v4 n'expose plus Dexie.rename : copie intégrale source -> compte puis
+ * suppression de la source uniquement après une copie réussie (aucune perte).
+ */
+async function copyLocalDatabaseToAccount(sourceProfileId, teacherId) {
+  const sourceName = `carnet-notes-${sourceProfileId}`;
+  const source = createDatabase(sourceProfileId);
+  const target = createDatabase(teacherId);
+  try {
+    const rowsByTable = {};
+    for (const table of LOCAL_TABLES) {
+      rowsByTable[table] = (await source.table(table).toArray()).map((row) => retagRow(row, teacherId));
+    }
+    await target.transaction('rw', LOCAL_TABLES.map((table) => target.table(table)), async () => {
+      for (const table of LOCAL_TABLES) {
+        if (rowsByTable[table].length > 0) await target.table(table).bulkPut(rowsByTable[table]);
+      }
+    });
+    source.close();
+    target.close();
+    await Dexie.delete(sourceName);
+  } catch (error) {
+    source.close();
+    target.close();
+    throw error;
+  }
+}
+
 /**
  * Rattache les données locales au compte (M4) :
  * - si la base locale est celle du compte, ne fait rien ;
- * - si la base locale actuelle est un profil local non lié, la renomme vers l'id du compte ;
+ * - si la base locale actuelle est un profil local non lié, la copie vers l'id du compte ;
  * - si une base du compte existe déjà, garde la base du compte (pas d'écrasement silencieux).
  */
 export async function attachLocalDataToAccount(teacher) {
@@ -142,14 +182,13 @@ export async function attachLocalDataToAccount(teacher) {
   }
 
   await closeRepositories();
-  const sourceName = `carnet-notes-${profile.id}`;
   const targetName = `carnet-notes-${teacher.id}`;
   const targetExists = await Dexie.exists(targetName);
   let moved = false;
   let keptExistingAccountDb = false;
 
   if (!targetExists && !profile.accountBound) {
-    await Dexie.rename(sourceName, targetName);
+    await copyLocalDatabaseToAccount(profile.id, teacher.id);
     moved = true;
   } else if (targetExists) {
     keptExistingAccountDb = true;
