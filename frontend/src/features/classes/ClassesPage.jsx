@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, Check, ClipboardPenLine, GraduationCap, School } from 'lucide-react';
+import { CalendarDays, Check, ClipboardPenLine, GraduationCap, Plus, School } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { StatCard } from '../../components/StatCard.jsx';
 import { useLocalData } from '../../hooks/useLocalData.js';
@@ -15,6 +15,7 @@ export function ClassesPage() {
   const { repos, schoolYears, periods, classes, students, subjects, courses } = useLocalData();
   const [profile, updateProfile] = useLocalProfile();
   const [selectedYearId, setSelectedYearId] = useState(null);
+  const [createTarget, setCreateTarget] = useState(null);
 
   const sortedYears = [...schoolYears].sort((a, b) => b.label.localeCompare(a.label, 'fr'));
   const activeYear = sortedYears.find((year) => year.id === selectedYearId) ?? sortedYears[0] ?? null;
@@ -43,6 +44,37 @@ export function ClassesPage() {
   ];
   const allDone = steps.every((step) => step.done);
 
+  // Une seule action principale par page : la prochaine étape de configuration,
+  // puis l’ouverture de la grille de saisie une fois la configuration complète.
+  let primaryAction = null;
+  if (activeYear) {
+    if (yearPeriods.length === 0) {
+      primaryAction = {
+        label: `Ajouter une période à ${activeYear.label}`,
+        icon: Plus,
+        onClick: () => setCreateTarget('period'),
+      };
+    } else if (yearClasses.length === 0) {
+      primaryAction = {
+        label: `Créer une classe dans ${activeYear.label}`,
+        icon: Plus,
+        onClick: () => setCreateTarget('class'),
+      };
+    } else if (subjects.length === 0) {
+      primaryAction = { label: 'Ajouter une matière', icon: Plus, onClick: () => setCreateTarget('subject') };
+    } else if (yearCourses.length === 0) {
+      primaryAction = { label: 'Configurer un cours', icon: Plus, onClick: () => setCreateTarget('course') };
+    } else {
+      primaryAction = {
+        label: 'Ouvrir la grille de saisie des notes',
+        icon: ClipboardPenLine,
+        onClick: () => navigate('/grades'),
+      };
+    }
+  }
+  const PrimaryIcon = primaryAction?.icon;
+  const clearCreateTarget = () => setCreateTarget(null);
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -52,10 +84,11 @@ export function ClassesPage() {
             Organisez vos années, périodes, classes et coefficients avant de saisir les notes.
           </p>
         </div>
-        {activeYear && (
-          <Button onClick={() => navigate('/grades')}>
-            <ClipboardPenLine className="size-4" aria-hidden="true" />
-            Saisir des notes
+        {/* Sans année active, le bouton principal unique est « Créer une année scolaire » dans le gestionnaire ci-dessous. */}
+        {primaryAction && (
+          <Button onClick={primaryAction.onClick}>
+            {PrimaryIcon && <PrimaryIcon className="size-4" aria-hidden="true" />}
+            {primaryAction.label}
           </Button>
         )}
       </div>
@@ -66,6 +99,7 @@ export function ClassesPage() {
           classes={classes}
           activeYear={activeYear}
           onSelectYear={setSelectedYearId}
+          emptyActionVariant={activeYear ? 'outline' : 'primary'}
           repos={repos}
         />
 
@@ -102,7 +136,13 @@ export function ClassesPage() {
             </div>
 
             <div className="grid gap-5 lg:grid-cols-2">
-              <PeriodManager activeYear={activeYear} periods={yearPeriods} repos={repos} />
+              <PeriodManager
+                activeYear={activeYear}
+                periods={yearPeriods}
+                repos={repos}
+                openCreate={createTarget === 'period'}
+                onCreateHandled={clearCreateTarget}
+              />
               <ClassManager
                 activeYear={activeYear}
                 classes={yearClasses}
@@ -111,6 +151,8 @@ export function ClassesPage() {
                 repos={repos}
                 onManageStudents={manageStudents}
                 onOpenSaisie={openSaisie}
+                openCreate={createTarget === 'class'}
+                onCreateHandled={clearCreateTarget}
               />
             </div>
 
@@ -120,6 +162,9 @@ export function ClassesPage() {
               subjects={subjects}
               courses={yearCourses}
               repos={repos}
+              openCreateSubject={createTarget === 'subject'}
+              openCreateCourse={createTarget === 'course'}
+              onCreateHandled={clearCreateTarget}
             />
           </>
         )}

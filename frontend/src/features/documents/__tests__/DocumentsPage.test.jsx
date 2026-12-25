@@ -80,7 +80,7 @@ describe('DocumentsPage', () => {
     const { container } = renderPage();
     expect(screen.getByRole('heading', { name: 'Documents' })).toBeTruthy();
     for (const label of ['Fiche de notes', 'Récapitulatif annuel', 'Relevé individuel', 'Rapport statistique']) {
-      expect(screen.getByRole('button', { name: new RegExp(label) })).toBeTruthy();
+      expect(screen.getByRole('button', { name: new RegExp(`^${label}`) })).toBeTruthy();
     }
     expect(screen.getByLabelText('Établissement (en-tête)').value).toBe('École Primaire');
     expect(screen.getByLabelText('École / établissement').value).toBe('École Primaire');
@@ -89,6 +89,9 @@ describe('DocumentsPage', () => {
     expect(screen.getByLabelText('Signature 1').value).toBe('Le professeur');
     expect(screen.getByLabelText('Signature 2').value).toBe('Le chef d’établissement');
     expect(container.querySelectorAll('a')).toHaveLength(0);
+    const primaries = [...container.querySelectorAll('.btn-primary')];
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0].textContent).toContain('Télécharger le PDF — Fiche de notes');
   });
 
   it('exporte la fiche de période en PDF et demande un élève pour le relevé individuel', async () => {

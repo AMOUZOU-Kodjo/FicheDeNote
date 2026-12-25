@@ -36,5 +36,8 @@ describe('DashboardPage', () => {
     ]) {
       expect(screen.getAllByRole('button', { name: new RegExp(name) }).length).toBeGreaterThan(0);
     }
+    const primaries = [...container.querySelectorAll('.btn-primary')];
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0].textContent).toContain('Ouvrir la grille de saisie des notes');
   });
 });

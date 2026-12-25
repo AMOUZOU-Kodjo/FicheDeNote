@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
@@ -9,7 +9,7 @@ import { Select } from '../../components/Select.jsx';
 import { DEFAULT_COEFFICIENT, DEFAULT_FORMULA } from '../../config/defaults.js';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export function CourseManager({ activeYear, classes, subjects, courses, repos }) {
+export function CourseManager({ activeYear, classes, subjects, courses, repos, openCreateSubject = false, openCreateCourse = false, onCreateHandled }) {
   const showToast = useToast();
   const [subjectOpen, setSubjectOpen] = useState(false);
   const [courseOpen, setCourseOpen] = useState(false);
@@ -19,6 +19,18 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
   const [coefficient, setCoefficient] = useState(String(DEFAULT_COEFFICIENT));
   const [error, setError] = useState('');
   const [toDelete, setToDelete] = useState(null);
+
+  useEffect(() => {
+    if (!openCreateSubject) return;
+    setSubjectOpen(true);
+    onCreateHandled?.();
+  }, [openCreateSubject, onCreateHandled]);
+
+  useEffect(() => {
+    if (!openCreateCourse) return;
+    openCourseModal();
+    onCreateHandled?.();
+  }, [openCreateCourse, onCreateHandled]);
 
   const canCreateCourse = classes.length > 0 && subjects.length > 0;
 
@@ -63,10 +75,10 @@ export function CourseManager({ activeYear, classes, subjects, courses, repos })
       actions={
         <>
           <Button size="sm" variant="outline" onClick={() => setSubjectOpen(true)}>
-            <Plus className="size-4" aria-hidden="true" /> Matière
+            <Plus className="size-4" aria-hidden="true" /> Ajouter une matière
           </Button>
-          <Button size="sm" onClick={() => openCourseModal()} disabled={!canCreateCourse}>
-            <Plus className="size-4" aria-hidden="true" /> Cours
+          <Button size="sm" variant="outline" onClick={() => openCourseModal()} disabled={!canCreateCourse}>
+            <Plus className="size-4" aria-hidden="true" /> Configurer un cours
           </Button>
         </>
       }

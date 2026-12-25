@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BarChart3,
   CalendarRange,
+  Check,
   FileSpreadsheet,
   FileText,
   Lock,
@@ -202,19 +203,20 @@ export function DocumentsPage() {
                     size="lg"
                     aria-pressed={active}
                     onClick={() => setDocType(value)}
-                    variant={active ? 'primary' : 'outline'}
+                    variant="outline"
                     className={`h-auto min-h-24 justify-start rounded-box px-4 py-3 text-left shadow-sm ${
-                      active ? '' : 'border-base-300 hover:border-primary/40 hover:bg-primary/5'
+                      active ? 'border-primary bg-primary/5 ring-1 ring-primary/40' : 'border-base-300 hover:border-primary/40 hover:bg-primary/5'
                     }`}
                   >
-                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-field ${
-                      active ? 'bg-primary-content/15' : 'bg-primary/10 text-primary'
-                    }`}>
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
                       <Icon className="size-5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-bold">{label}</span>
-                      <span className={`block text-xs font-normal ${active ? 'text-primary-content/80' : 'text-base-content/70'}`}>
+                      <span className="flex items-center gap-1.5 text-sm font-bold">
+                        {label}
+                        {active && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                      </span>
+                      <span className="block text-xs font-normal text-base-content/70">
                         {hint}
                       </span>
                     </span>
@@ -278,7 +280,7 @@ export function DocumentsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Button size="lg" onClick={() => handleExport('pdf')} disabled={!canExport || busy !== null}>
                 <FileText className="size-5" aria-hidden="true" />
-                {busy === 'pdf' ? 'Génération du PDF…' : 'Télécharger le PDF'}
+                {busy === 'pdf' ? 'Génération du PDF…' : `Télécharger le PDF — ${activeDoc.label}`}
               </Button>
               <Button size="lg" variant="outline" onClick={() => handleExport('excel')} disabled={!canExport || busy !== null}>
                 <FileSpreadsheet className="size-5" aria-hidden="true" />

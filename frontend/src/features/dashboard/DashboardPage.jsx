@@ -19,7 +19,7 @@ import { useLocalData } from '../../hooks/useLocalData.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 
 const QUICK_ACTIONS = [
-  { to: '/grades', label: 'Saisir des notes', hint: 'Grille hors ligne, enregistrement immédiat', icon: PenLine, primary: true },
+  { to: '/grades', label: 'Saisir des notes', hint: 'Grille hors ligne, enregistrement immédiat', icon: PenLine },
   { to: '/results', label: 'Consulter les résultats', hint: 'Moyennes, rangs, appréciations et statistiques', icon: BarChart3 },
   { to: '/documents', label: 'Générer des documents', hint: 'Fiches PDF, relevés et sauvegardes', icon: FileText },
   { to: '/classes', label: 'Classes et matières', hint: 'Années scolaires, cours et coefficients', icon: School },
@@ -46,12 +46,12 @@ export function DashboardPage() {
         subtitle={profile.establishment
           ? `${profile.establishment} · Toutes vos données restent sur cet appareil, même sans réseau.`
           : 'Toutes vos données restent sur cet appareil, même sans réseau.'}
-        actions={
-          <Button onClick={() => navigate('/grades')}>
+        actions={classes.length > 0 && (
+          <Button onClick={() => navigate(resumeCourse ? `/grades${resumeParams}` : '/grades')}>
             <PenLine className="size-4" aria-hidden="true" />
-            Saisir des notes
+            Ouvrir la grille de saisie des notes
           </Button>
-        }
+        )}
       />
 
       {classes.length === 0 ? (
@@ -79,7 +79,7 @@ export function DashboardPage() {
                   <p className="mt-0.5 text-sm text-base-content/70">Retrouvez votre dernière grille de saisie en un clic.</p>
                 </div>
               </div>
-              <Button onClick={() => navigate(`/grades${resumeParams}`)}>
+              <Button variant="outline" onClick={() => navigate(`/grades${resumeParams}`)}>
                 Reprendre la saisie
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Button>
@@ -95,20 +95,20 @@ export function DashboardPage() {
 
           <Card title="Accès rapide" description="Toutes les opérations essentielles, à portée de clic.">
             <div className="grid gap-3 sm:grid-cols-2">
-              {QUICK_ACTIONS.map(({ to, label, hint, icon: Icon, primary }) => (
+              {QUICK_ACTIONS.map(({ to, label, hint, icon: Icon }) => (
                 <Button
                   key={to}
                   size="lg"
-                  variant={primary ? 'primary' : 'outline'}
+                  variant="outline"
                   onClick={() => navigate(to)}
                   className="h-auto min-h-20 justify-start rounded-box border-base-300 px-4 py-3 text-left shadow-sm hover:border-primary/40 hover:bg-primary/5"
                 >
-                  <span className={`flex size-10 shrink-0 items-center justify-center rounded-field ${primary ? 'bg-primary-content/15' : 'bg-primary/10 text-primary'}`}>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-bold">{label}</span>
-                    <span className={`block text-xs font-normal ${primary ? 'text-primary-content/80' : 'text-base-content/70'}`}>
+                    <span className="block text-xs font-normal text-base-content/70">
                       {hint}
                     </span>
                   </span>

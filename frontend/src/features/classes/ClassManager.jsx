@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ClipboardPenLine, Plus, School, Trash2, Users } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
@@ -7,11 +7,17 @@ import { Input } from '../../components/Input.jsx';
 import { Modal } from '../../components/Modal.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export function ClassManager({ activeYear, classes, students, courses, repos, onManageStudents, onOpenSaisie }) {
+export function ClassManager({ activeYear, classes, students, courses, repos, onManageStudents, onOpenSaisie, openCreate = false, onCreateHandled }) {
   const showToast = useToast();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [toDelete, setToDelete] = useState(null);
+
+  useEffect(() => {
+    if (!openCreate) return;
+    setOpen(true);
+    onCreateHandled?.();
+  }, [openCreate, onCreateHandled]);
 
   async function save(event) {
     event.preventDefault();
@@ -27,8 +33,8 @@ export function ClassManager({ activeYear, classes, students, courses, repos, on
       title={`Classes · ${activeYear.label}`}
       description="Chaque classe regroupe ses élèves et ses cours."
       actions={
-        <Button size="sm" onClick={() => setOpen(true)}>
-          <Plus className="size-4" aria-hidden="true" /> Classe
+        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+          <Plus className="size-4" aria-hidden="true" /> Créer une classe
         </Button>
       }
     >

@@ -131,7 +131,7 @@ export function StudentsPage() {
                 options={classes.map((item) => ({ value: item.id, label: item.name }))}
               />
               <Button onClick={openNew} className="w-full self-end sm:w-auto">
-                <Plus className="size-4" aria-hidden="true" /> Élève
+                <Plus className="size-4" aria-hidden="true" /> Ajouter un élève
               </Button>
             </>
           }

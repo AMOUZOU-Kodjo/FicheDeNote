@@ -139,7 +139,7 @@ export function GradesPage() {
         subtitle="Chaque note est enregistrée immédiatement sur l’appareil, même hors connexion."
         actions={
           <Button onClick={() => setAssessmentOpen(true)} disabled={!courseId || !periodId || periodClosed}>
-            <Plus className="size-4" aria-hidden="true" /> Évaluation
+            <Plus className="size-4" aria-hidden="true" /> Créer une évaluation
           </Button>
         }
       />
@@ -148,6 +148,7 @@ export function GradesPage() {
           title="Préparez une classe, un cours et une période"
           description="La saisie nécessite au moins une classe, un cours et une période dans la même année scolaire."
           actionLabel="Configurer une classe et un cours"
+          actionVariant="outline"
           onAction={() => navigate('/classes')}
         />
       ) : (
@@ -211,6 +212,7 @@ export function GradesPage() {
                 title="Aucune évaluation à saisir"
                 description="Créez une interrogation, un devoir ou une composition pour commencer."
                 actionLabel={periodClosed ? undefined : 'Créer une évaluation'}
+                actionVariant="outline"
                 onAction={periodClosed ? undefined : () => setAssessmentOpen(true)}
               />
             ) : (

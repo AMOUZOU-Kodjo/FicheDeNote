@@ -220,7 +220,7 @@ export function TemplateEditor({ template, onSave, establishment = '', context =
         </section>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-          <Button onClick={handleSave} disabled={busy}>
+          <Button variant="outline" onClick={handleSave} disabled={busy}>
             <Check className="size-4" aria-hidden="true" />
             Enregistrer le modèle
           </Button>

@@ -31,6 +31,7 @@ export function SettingsPage() {
   const location = useLocation();
   const pendingCount = useLiveQuery(() => repos.pendingOutboxCount(), [repos], 0);
   const rejectedOps = useLiveQuery(() => repos.listRejectedOps(), [repos], []);
+  const conflicts = useLiveQuery(() => repos.listConflicts(), [repos], []);
 
   useEffect(() => {
     if (location.hash !== '#conflicts') return;
@@ -157,9 +158,9 @@ export function SettingsPage() {
           </Card>
         )}
 
-        <ConflictsPanel />
+        <ConflictsPanel primary={Boolean(session?.teacher) && (conflicts ?? []).length > 0} />
 
-        <BackupPanel repos={repos} />
+        <BackupPanel repos={repos} primary={Boolean(session?.teacher) && (conflicts ?? []).length === 0} />
       </div>
 
       <ConfirmDialog

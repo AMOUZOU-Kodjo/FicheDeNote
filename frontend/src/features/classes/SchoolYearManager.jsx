@@ -9,7 +9,7 @@ import { Select } from '../../components/Select.jsx';
 import { DEFAULT_FORMULA, DEFAULT_PERIOD_TYPE } from '../../config/defaults.js';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYear, repos }) {
+export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYear, emptyActionVariant = 'outline', repos }) {
   const showToast = useToast();
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState('');
@@ -50,6 +50,7 @@ export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYe
           title="Commencez par créer une année scolaire"
           description="Exemple : 2026-2027, avec des trimestres ou des semestres."
           actionLabel="Créer une année scolaire"
+          actionVariant={emptyActionVariant}
           onAction={() => setOpen(true)}
         />
       ) : (
@@ -63,10 +64,10 @@ export function SchoolYearManager({ schoolYears, classes, activeYear, onSelectYe
               }`}>
                 <Button
                   size="sm"
-                  variant={isActive ? 'primary' : 'ghost'}
+                  variant="ghost"
                   onClick={() => onSelectYear(year.id)}
                   aria-pressed={isActive}
-                  className="min-h-9"
+                  className={`min-h-9 ${isActive ? 'bg-primary/10 text-primary hover:bg-primary/15' : ''}`}
                 >
                   {year.label}
                   <span className={`badge badge-xs ${isActive ? 'badge-primary-content/20 border-0' : 'badge-ghost'}`}>

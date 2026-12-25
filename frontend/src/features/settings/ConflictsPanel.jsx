@@ -20,7 +20,7 @@ function displayValue(data, entity) {
   return data.name ?? data.label ?? data.last_name ?? data.title ?? data.id ?? '—';
 }
 
-export function ConflictsPanel() {
+export function ConflictsPanel({ primary = false }) {
   const repos = getRepositories();
   const showToast = useToast();
   const conflicts = useLiveQuery(() => repos.listConflicts(), [repos], []);
@@ -78,7 +78,7 @@ export function ConflictsPanel() {
               {conflicts.length} conflit{conflicts.length > 1 ? 's' : ''} à résoudre
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => resolveAll('local')}>Tout garder (ma version)</Button>
+              <Button size="sm" variant={primary ? 'primary' : 'outline'} onClick={() => resolveAll('local')}>Tout garder (ma version)</Button>
               <Button size="sm" variant="outline" onClick={() => resolveAll('server')}>Tout garder (version serveur)</Button>
             </div>
           </div>
@@ -111,7 +111,7 @@ export function ConflictsPanel() {
                   </div>
                 </details>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => resolve(conflict.id, 'local')}>Garder la mienne</Button>
+                  <Button size="sm" variant="outline" onClick={() => resolve(conflict.id, 'local')}>Garder la mienne</Button>
                   <Button size="sm" variant="outline" onClick={() => resolve(conflict.id, 'server')}>Garder la version serveur</Button>
                   <Button size="sm" variant="ghost" onClick={() => resolve(conflict.id, 'later')}>Décider plus tard</Button>
                 </div>

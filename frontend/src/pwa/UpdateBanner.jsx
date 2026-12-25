@@ -12,7 +12,7 @@ export function UpdateBanner() {
         <RefreshCw className="size-4 text-primary" aria-hidden="true" />
         <span className="font-medium text-base-content">Une mise à jour est disponible.</span>
         <div className="ml-auto flex gap-2">
-          <Button size="sm" onClick={applyUpdate}>Appliquer</Button>
+          <Button size="sm" variant="outline" onClick={applyUpdate}>Appliquer la mise à jour</Button>
           <Button size="sm" variant="ghost" aria-label="Ignorer la mise à jour" onClick={dismissUpdate}>
             <X className="size-4" aria-hidden="true" />
           </Button>

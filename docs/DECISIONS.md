@@ -51,3 +51,20 @@ Principe : ne pas inventer de règle scolaire. Toute règle par défaut issue de
 | 2026-12-25 | HTTPS | `frontend/public/_headers` (HSTS, `upgrade-insecure-requests`, en-têtes de sécurité), redirection `http://` → `https://` en défense en profondeur hors développement/LAN et élévation de `VITE_API_URL` en HTTPS en production. Le levier principal est « Always Use HTTPS » chez Cloudflare : procédure complète dans `docs/HTTPS-ET-COOKIES.md`. | Retenu |
 | 2026-12-25 | Consentement cookies (CNIL) | Aucun traceur non essentiel n’est utilisé ; tout ajout futur passe par `runIfConsented()`. Bandeau avec « Accepter » et « Refuser » de même apparence, refus sans blocage, lien « Gérer les cookies » dans le pied de page pour changer d’avis, choix mémorisé 6 mois puis renouvelé. | Retenu |
 | 2026-12-25 | Titres et descriptions meta | Table unique par route dans `frontend/src/config/metadata.js`, appliquée par `usePageMeta` : 9 titres uniques < 60 caractères et 9 descriptions < 155 caractères ; valeurs par défaut dans `index.html`. | Retenu |
+| 2026-12-25 | Action principale unique par page | Un seul `btn-primary` dans `<main>` à tout moment (vérifié par `src/__tests__/primary-actions.test.jsx` et audit navigateur 375 px) ; tous les autres boutons de la page sont `outline`/`ghost`/`error`, et le libellé du bouton principal dit exactement ce que le clic déclenche. Les fenêtres modales et le bandeau CNIL (« Accepter »/« Refuser » à égalité) gardent leurs actions propres. | Retenu |
+
+### Action principale retenue par page
+
+| Page | Action principale (libellé du bouton unique) | Effet réel du clic |
+|---|---|---|
+| `/` Tableau de bord | `Ouvrir la grille de saisie des notes` (ou `Créer ma première classe` si aucune classe) | Ouvre `/grades` sur le dernier cours, ou `/classes` |
+| `/classes` Classes et matières | Première étape manquante (`Ajouter une période à …`, `Créer une classe dans …`, `Ajouter une matière`, `Configurer un cours`), puis `Ouvrir la grille de saisie des notes` ; `Créer une année scolaire` si aucune année | Ouvre le formulaire de l’étape manquante, puis `/grades` |
+| `/eleves` Élèves | `Ajouter un élève` (ou `Créer ma première classe` si aucune classe) | Ouvre le formulaire « Nouvel élève » |
+| `/grades` Saisie des notes | `Créer une évaluation` | Ouvre le formulaire « Nouvelle évaluation » |
+| `/results` Résultats | `Télécharger la fiche de notes en PDF` (ou `Aller à la saisie` sans résultat) | Génère et télécharge la fiche A4 portrait de la période affichée |
+| `/documents` Documents | `Télécharger le PDF — {type choisi}` (ou `Configurer une classe et un cours` sans contexte) | Génère et télécharge le document choisi en PDF A4 portrait |
+| `/settings` Paramètres | `Se connecter` / `Créer un compte`, puis `Tout garder (ma version)` en cas de conflit, sinon `Télécharger la sauvegarde` | Authentifie, arbitre les conflits ou télécharge la sauvegarde JSON |
+| `/politique-de-confidentialite` | `Demander la suppression par e-mail (kodjoa502@gmail.com)` | Ouvre le client e-mail avec objet prérempli |
+| `/conditions-generales` | `Contacter l’éditeur par e-mail` | Ouvre le client e-mail avec objet prérempli |
+
+Toutes les icônes sont celles de `lucide-react` déjà utilisées dans l’application ; aucune icône générée par IA.

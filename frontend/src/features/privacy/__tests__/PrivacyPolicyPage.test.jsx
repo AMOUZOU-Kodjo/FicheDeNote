@@ -34,8 +34,9 @@ describe('politique de confidentialité', () => {
     // Aucun outil de mesure, contact de suppression et lien de retour Paramètres.
     expect(screen.getByText(/Outils de mesure : aucun/)).toBeTruthy();
     expect(screen.getByText(/Aucun cookie de suivi n’est déposé/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: PRIVACY_CONTACT_EMAIL }).getAttribute('href'))
-      .toContain(`mailto:${PRIVACY_CONTACT_EMAIL}`);
+    const contactAction = screen.getByRole('link', { name: /Demander la suppression par e-mail/ });
+    expect(contactAction.getAttribute('href')).toContain(`mailto:${PRIVACY_CONTACT_EMAIL}`);
+    expect(contactAction.textContent).toContain(PRIVACY_CONTACT_EMAIL);
     expect(screen.getAllByRole('link', { name: 'Paramètres' })
       .some((link) => link.getAttribute('href') === '/settings')).toBe(true);
   });

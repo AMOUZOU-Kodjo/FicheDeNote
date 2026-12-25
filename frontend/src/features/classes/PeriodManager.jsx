@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Plus, Trash2, Unlock } from 'lucide-react';
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
@@ -8,13 +8,20 @@ import { Modal } from '../../components/Modal.jsx';
 import { DEFAULT_PERIOD_WEIGHT } from '../../config/defaults.js';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export function PeriodManager({ activeYear, periods, repos }) {
+export function PeriodManager({ activeYear, periods, repos, openCreate = false, onCreateHandled }) {
   const showToast = useToast();
   const [open, setOpen] = useState(false);
   const [order, setOrder] = useState('1');
   const [weight, setWeight] = useState(String(DEFAULT_PERIOD_WEIGHT));
   const [toDelete, setToDelete] = useState(null);
   const [toClose, setToClose] = useState(null);
+
+  useEffect(() => {
+    if (!openCreate) return;
+    setOrder(String(periods.length + 1));
+    setOpen(true);
+    onCreateHandled?.();
+  }, [openCreate, periods.length, onCreateHandled]);
 
   async function addPeriod(event) {
     event.preventDefault();

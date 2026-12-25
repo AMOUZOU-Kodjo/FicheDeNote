@@ -1,5 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { FileText } from 'lucide-react';
+import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { DataTable } from '../../components/DataTable.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
@@ -7,8 +10,13 @@ import { PageHeader } from '../../components/PageHeader.jsx';
 import { Select } from '../../components/Select.jsx';
 import { StatCard } from '../../components/StatCard.jsx';
 import { ASSESSMENT_TYPE_LABELS, ASSESSMENT_TYPE_SHORT, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../../config/labels.js';
+import { useToast } from '../../context/ToastContext.jsx';
 import { computePeriodEvolution, computePeriodSheet, isPeriodClosed, resolvePeriodSheet } from '../../domain/index.js';
+import { DEFAULT_TEMPLATE, FALLBACK_SCHOOL_NAME } from '../../exports/template.js';
+import { loadTemplate } from '../../exports/templateStore.js';
+import { exportPeriodPdf } from '../../exports/pdf.js';
 import { useLocalData } from '../../hooks/useLocalData.js';
+import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
 
 function sexLabel(sex) {
@@ -21,9 +29,13 @@ export function ResultsPage() {
   const data = useLocalData();
   const { schoolYears, periods, classes, subjects, courses, students, assessments, grades } = data;
   const navigate = useNavigate();
+  const showToast = useToast();
+  const [profile] = useLocalProfile();
+  const [busy, setBusy] = useState(false);
   const {
-    classGroup, yearPeriods, classCourses, classId, courseId, periodId, select,
+    classGroup, yearPeriods, classCourses, classId, courseId, periodId, course, period, subject, select,
   } = usePeriodSelection(data);
+  const storedTemplate = useLiveQuery(() => loadTemplate(data.repos), [data.repos], { row: null, template: DEFAULT_TEMPLATE });
 
   const selectedPeriod = useMemo(() => periods.find((item) => item.id === periodId) ?? null, [periods, periodId]);
   const closed = isPeriodClosed(selectedPeriod);
@@ -105,9 +117,40 @@ export function ResultsPage() {
 
   const bySex = sheet?.statistics?.by_sex ?? {};
 
+  async function downloadFichePdf() {
+    if (!sheet || busy) return;
+    setBusy(true);
+    try {
+      const meta = {
+        class_name: classGroup?.name ?? '',
+        subject_name: subject?.name ?? '',
+        period_order: selectedPeriod?.order ?? 1,
+        year_label: schoolYears.find((item) => item.id === classGroup?.year_id)?.label ?? '',
+        coefficient: sheet.coefficient ?? course?.coefficient ?? 1,
+        establishment: profile.establishment || FALLBACK_SCHOOL_NAME,
+        assessments: selectedAssessments,
+      };
+      await exportPeriodPdf({ sheet, meta, template: storedTemplate?.template ?? DEFAULT_TEMPLATE });
+      showToast('Fiche de notes PDF enregistrée sur l’appareil.');
+    } catch (cause) {
+      showToast(`Export impossible : ${cause.message}`, { tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
-      <PageHeader title="Résultats" subtitle="Moyennes, rangs, statistiques et historique calculés à partir des notes enregistrées." />
+      <PageHeader
+        title="Résultats"
+        subtitle="Moyennes, rangs, statistiques et historique calculés à partir des notes enregistrées."
+        actions={sheet && (
+          <Button onClick={downloadFichePdf} disabled={busy}>
+            <FileText className="size-4" aria-hidden="true" />
+            {busy ? 'Génération du PDF…' : 'Télécharger la fiche de notes en PDF'}
+          </Button>
+        )}
+      />
       {!sheet ? (
         <EmptyState
           title="Aucun résultat à afficher"

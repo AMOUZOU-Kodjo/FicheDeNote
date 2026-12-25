@@ -45,6 +45,9 @@ describe('ClassesPage', () => {
     expect(screen.getByText('Période 1')).toBeTruthy();
     expect(screen.getByText('coef. 4')).toBeTruthy();
     expect(container.querySelectorAll('a')).toHaveLength(0);
+    const primaries = [...container.querySelectorAll('.btn-primary')];
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0].textContent).toContain('Ouvrir la grille de saisie des notes');
   });
 
   it('change d’année scolaire active au clic', () => {

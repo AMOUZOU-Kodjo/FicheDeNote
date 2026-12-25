@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Mail } from 'lucide-react';
 import { Card } from '../../components/Card.jsx';
 import { LegalTable } from '../../components/LegalTable.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
@@ -36,6 +37,15 @@ export function TermsPage() {
       <PageHeader
         title="Conditions générales d’utilisation"
         subtitle="Règles d’utilisation de « Carnet de notes », outil de gestion pédagogique hors ligne pour enseignants."
+        actions={
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Question sur les conditions générales — Carnet de notes')}`}
+            className="btn btn-primary min-h-11 rounded-field"
+          >
+            <Mail className="size-4" aria-hidden="true" />
+            Contacter l’éditeur par e-mail
+          </a>
+        }
       />
 
       <div className="space-y-6">

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Mail } from 'lucide-react';
 import { Card } from '../../components/Card.jsx';
 import { LegalTable } from '../../components/LegalTable.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
@@ -256,9 +257,10 @@ export function PrivacyPolicyPage() {
               </p>
               <a
                 href={`mailto:${PRIVACY_CONTACT_EMAIL}?subject=${encodeURIComponent('Suppression de données — Carnet de notes')}`}
-                className="btn btn-primary btn-sm mt-3 min-h-11 rounded-field"
+                className="btn btn-primary mt-3 min-h-11 rounded-field"
               >
-                {PRIVACY_CONTACT_EMAIL}
+                <Mail className="size-4" aria-hidden="true" />
+                Demander la suppression par e-mail ({PRIVACY_CONTACT_EMAIL})
               </a>
             </div>
           </div>

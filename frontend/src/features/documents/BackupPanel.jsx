@@ -12,7 +12,7 @@ import {
   serializeBackup,
 } from '../../db/backup.js';
 
-export function BackupPanel({ repos }) {
+export function BackupPanel({ repos, primary = false }) {
   const [pending, setPending] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -74,7 +74,7 @@ export function BackupPanel({ repos }) {
       description="Conservez une copie complète sur un support externe ; restauration possible sans réseau."
     >
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={handleExport} disabled={busy}>
+        <Button variant={primary ? 'primary' : 'outline'} onClick={handleExport} disabled={busy}>
           <Download className="size-4" aria-hidden="true" /> Télécharger la sauvegarde
         </Button>
         <Button variant="outline" onClick={() => fileRef.current?.click()} disabled={busy}>
