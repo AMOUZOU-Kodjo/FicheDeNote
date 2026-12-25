@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { config } from './config.js';
 import { openStore, createTeacher, getTeacherByEmail, getTeacherById, getRefreshSessionByHash, revokeRefreshSession, revokeAllRefreshSessions, now } from './store.js';
 import { issueAccessToken, issueRefreshToken, rotateRefreshToken, makePasswordHash, verifyPassword, parseCookies, refreshCookie, verifyAccessToken, hashToken } from './auth.js';
@@ -198,9 +199,14 @@ export function createServer(options = {}) {
   return { server, db };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
   const { server } = createServer();
   server.listen(config.port, config.host, () => {
     console.log(`API listening on http://${config.host}:${config.port}`);
+  });
+  server.on('error', (error) => {
+    console.error('server_start_error', error.message);
+    process.exit(1);
   });
 }
