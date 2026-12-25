@@ -119,3 +119,15 @@
   color: var(--color-base-content) !important;
   opacity: 0.95;
 }
+
+/* Liens : aucun soulignement ; le survol se signale par un fond discret, sans toucher au contraste. */
+a,
+a:hover,
+.link,
+.link:hover {
+  text-decoration-line: none;
+}
+
+.link:hover {
+  background-color: color-mix(in oklch, var(--color-primary) 10%, transparent);
+}

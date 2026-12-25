@@ -94,4 +94,10 @@ describe('contraste WCAG AA des jetons du thème carnet', () => {
       expect(source, `${file} contient un texte d’erreur atténué`).not.toMatch(/text-error\/(60|70)\b/);
     }
   });
+
+  it('ne souligne aucun lien et conserve un survol discret', () => {
+    expect(css).toMatch(/a,\s*a:hover,\s*\.link,\s*\.link:hover\s*\{\s*text-decoration-line:\s*none;/);
+    expect(css).toContain('.link:hover');
+    expect(css).toContain('background-color: color-mix(');
+  });
 });
