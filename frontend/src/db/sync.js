@@ -219,29 +219,22 @@ export async function resolveConflict(db, conflictId, choice) {
       return;
     }
 
-    // keep local: requeue local data with server base version
+    // keep local: requeue as a NEW op (old op_id may already be memorized as conflict by server)
     if (conflict.local_data != null) {
       await table.put({ ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null });
     }
-    if (outboxOp) {
-      await db.outbox.update(conflict.op_seq, {
-        status: 'pending',
-        base_version: conflict.server_version ?? null,
-        data: { ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null },
-        error: null,
-      });
-    } else {
-      await db.outbox.add({
-        op_id: conflict.op_id,
-        entity: conflict.entity,
-        id: conflict.entity_id,
-        base_version: conflict.server_version ?? null,
-        data: { ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null },
-        status: 'pending',
-        created_at: new Date().toISOString(),
-      });
-    }
-    await db.conflicts.update(conflictId, { status: 'resolved_local', resolved_at: new Date().toISOString() });
+    const nextOp = {
+      op_id: newId(),
+      entity: conflict.entity,
+      id: conflict.entity_id,
+      base_version: conflict.server_version ?? null,
+      data: { ...conflict.local_data, teacher_id: db.teacherId, version: conflict.server_version ?? null },
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    };
+    if (outboxOp) await db.outbox.delete(conflict.op_seq);
+    await db.outbox.add(nextOp);
+    await db.conflicts.update(conflictId, { status: 'resolved_local', resolved_at: new Date().toISOString(), requeued_op_id: nextOp.op_id });
   });
 
   return conflict;
