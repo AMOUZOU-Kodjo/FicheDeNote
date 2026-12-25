@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import { EXPORT_THEME, argb } from './theme.js';
-import { DEFAULT_TEMPLATE, normalizeTemplate } from './template.js';
+import { DEFAULT_TEMPLATE, FALLBACK_SCHOOL_NAME, normalizeTemplate } from './template.js';
 import { buildDocumentColumns, cellText } from './pdf.js';
 import { documentFilename, saveBlob } from './download.js';
 
@@ -30,7 +30,7 @@ export function buildPeriodWorkbook({ sheet, meta = {}, template = DEFAULT_TEMPL
   workbook.created = new Date();
 
   const notes = workbook.addWorksheet('Notes', { views: [{ state: 'frozen', ySplit: 5 }] });
-  const school = model.header.school || meta.establishment || 'Carnet de notes';
+  const school = model.header.school || meta.establishment || FALLBACK_SCHOOL_NAME;
   notes.addRow([school]);
   notes.addRow([[meta.class_name, meta.subject_name, `Période ${meta.period_order}`].filter(Boolean).join(' — ')]);
   notes.addRow([`Coefficient : ${meta.coefficient}`, meta.year_label ?? '']);
@@ -140,7 +140,7 @@ export function buildAnnualWorkbook({ annual, meta = {}, template = DEFAULT_TEMP
   const model = normalizeTemplate(template);
   const workbook = new ExcelJS.Workbook();
   const ws = workbook.addWorksheet('Récapitulatif annuel', { views: [{ state: 'frozen', ySplit: 4 }] });
-  ws.addRow([model.header.school || meta.establishment || 'Carnet de notes']);
+  ws.addRow([model.header.school || meta.establishment || FALLBACK_SCHOOL_NAME]);
   ws.addRow([[meta.class_name, meta.subject_name, 'Récapitulatif annuel'].filter(Boolean).join(' — ')]);
   ws.addRow([meta.year_label ?? '']);
   ws.addRow([]);
@@ -170,7 +170,7 @@ export function buildStudentWorkbook({ annual, sheet, student, meta = {}, templa
   const model = normalizeTemplate(template);
   const workbook = new ExcelJS.Workbook();
   const ws = workbook.addWorksheet('Relevé individuel');
-  ws.addRow([model.header.school || meta.establishment || 'Carnet de notes']);
+  ws.addRow([model.header.school || meta.establishment || FALLBACK_SCHOOL_NAME]);
   ws.addRow([`Relevé individuel — ${student?.last_name ?? ''} ${student?.first_names ?? ''}`.trim()]);
   ws.addRow([[meta.class_name, meta.subject_name, meta.year_label].filter(Boolean).join(' — ')]);
   ws.addRow([]);

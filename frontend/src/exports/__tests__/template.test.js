@@ -35,5 +35,8 @@ describe('modèle de document', () => {
     expect(() => parseTemplateJson('{"header":{"logo":"javascript:alert(1)"}}')).toThrow('Invalid header logo');
     expect(normalizeTemplate({}).visible_columns).toEqual([...TEMPLATE_COLUMN_KEYS]);
     expect(DEFAULT_TEMPLATE.show_statistics).toBe(true);
+    expect(normalizeTemplate({}).header.motto).toBe('Travail · Discipline · Réussite');
+    expect(normalizeTemplate({}).header.mentions).toBe('Mentions : TB · B · AB · P');
+    expect(normalizeTemplate({ signatures: [''] }).signatures).toEqual(['Le professeur']);
   });
 });

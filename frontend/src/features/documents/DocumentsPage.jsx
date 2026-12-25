@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
@@ -12,14 +12,16 @@ import {
 import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { EmptyState } from '../../components/EmptyState.jsx';
+import { Input } from '../../components/Input.jsx';
 import { Select } from '../../components/Select.jsx';
 import { formatScore } from '../../config/labels.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { computeAnnualResults, computePeriodEvolution, computePeriodSheet, isPeriodClosed, resolvePeriodSheet, sortStudents } from '../../domain/index.js';
 import { exportAnnualExcel, exportPeriodExcel, exportStatisticsExcel, exportStudentExcel } from '../../exports/excel.js';
 import { exportAnnualPdf, exportPeriodPdf, exportStatisticsPdf, exportStudentPdf } from '../../exports/pdf.js';
-import { DEFAULT_TEMPLATE } from '../../exports/template.js';
+import { DEFAULT_TEMPLATE, FALLBACK_SCHOOL_NAME } from '../../exports/template.js';
 import { loadTemplate, saveTemplate } from '../../exports/templateStore.js';
+import { useAutoSave } from '../../hooks/useAutoSave.js';
 import { useLocalData } from '../../hooks/useLocalData.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
 import { usePeriodSelection } from '../../hooks/usePeriodSelection.js';
@@ -55,7 +57,12 @@ const DOC_TYPES = [
 export function DocumentsPage() {
   const data = useLocalData();
   const { repos, schoolYears, periods, classes, subjects, courses, students, assessments, grades } = data;
-  const [profile] = useLocalProfile();
+  const [profile, updateProfile] = useLocalProfile();
+  const [establishment, setEstablishment] = useState(profile.establishment || FALLBACK_SCHOOL_NAME);
+  const autoSaveEstablishment = useAutoSave((value) => updateProfile({ establishment: value }));
+  useEffect(() => {
+    setEstablishment(profile.establishment || FALLBACK_SCHOOL_NAME);
+  }, [profile.establishment]);
   const navigate = useNavigate();
   const showToast = useToast();
   const [busy, setBusy] = useState(null);
@@ -125,7 +132,7 @@ export function DocumentsPage() {
     period_order: period?.order ?? 1,
     year_label: year?.label ?? '',
     coefficient: sheet?.coefficient ?? course?.coefficient ?? 1,
-    establishment: profile.establishment ?? '',
+    establishment,
     assessments: selectedAssessments,
   };
 
@@ -219,6 +226,13 @@ export function DocumentsPage() {
 
           <Card title="2 · Contexte du document" description={`${activeDoc.label} — sélectionnez la classe, le cours${needsPeriod ? ' et la période' : ''}${needsStudent ? ' et l’élève' : ''}.`}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Input name="establishment" label="Établissement (en-tête)" value={establishment}
+                placeholder={FALLBACK_SCHOOL_NAME}
+                hint="Enregistré automatiquement sur cet appareil."
+                onChange={(event) => {
+                  setEstablishment(event.target.value);
+                  autoSaveEstablishment(event.target.value);
+                }} />
               <Select name="class_id" label="Classe" value={classId}
                 onChange={(event) => select({ classId: event.target.value, courseId: null })}
                 options={classes.map((item) => ({ value: item.id, label: item.name }))} />
@@ -274,7 +288,17 @@ export function DocumentsPage() {
             </div>
           </Card>
 
-          <TemplateEditor template={template} onSave={(next) => saveTemplate(repos, next)} />
+          <TemplateEditor
+            template={template}
+            establishment={establishment}
+            context={{
+              className: classGroup?.name,
+              subjectName: subject?.name,
+              periodLabel: needsPeriod && period ? `Période ${period.order}` : null,
+              yearLabel: year?.label,
+            }}
+            onSave={(next) => saveTemplate(repos, next)}
+          />
         </div>
       )}
     </>

@@ -4,7 +4,7 @@ import regularFontUrl from '@expo-google-fonts/noto-sans/400Regular/NotoSans_400
 import boldFontUrl from '@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.ttf?url';
 import { ASSESSMENT_TYPE_LABELS, ASSESSMENT_TYPE_SHORT, FLAG_LABELS, GRADE_STATUS_LABELS, formatRank, formatScore } from '../config/labels.js';
 import { EXPORT_THEME, rgb } from './theme.js';
-import { DEFAULT_TEMPLATE, normalizeTemplate, templateColumns } from './template.js';
+import { DEFAULT_TEMPLATE, FALLBACK_SCHOOL_NAME, normalizeTemplate, templateColumns } from './template.js';
 import { documentFilename, saveBlob } from './download.js';
 
 const FONT_NAME = 'NotoSans';
@@ -182,7 +182,7 @@ function drawPageHeader(doc, meta, template, title) {
 
   const textX = MARGIN + 18;
   const maxTitleWidth = PAGE_WIDTH - MARGIN - 58 - textX;
-  const school = template.header.school || meta.establishment || 'Carnet de notes';
+  const school = template.header.school || meta.establishment || FALLBACK_SCHOOL_NAME;
   doc.setFont(FONT_NAME, 'bold');
   fitFontSize(doc, school, maxTitleWidth, 12.5);
   doc.setTextColor(...primary);

@@ -12,13 +12,27 @@ export const TEMPLATE_COLUMNS = Object.freeze([
 
 export const TEMPLATE_COLUMN_KEYS = Object.freeze(TEMPLATE_COLUMNS.map((column) => column.key));
 
+/** Nom neutre imprimé tant que l'enseignant n'a pas renseigné son établissement. */
+export const FALLBACK_SCHOOL_NAME = 'Établissement scolaire';
+
+export const DEFAULT_SIGNATURES = Object.freeze([
+  'Le professeur',
+  'Le chef d’établissement',
+  'Le directeur des études',
+]);
+
 export const DEFAULT_TEMPLATE = Object.freeze({
-  header: Object.freeze({ school: '', motto: '', mentions: '', logo: null }),
+  header: Object.freeze({
+    school: '',
+    motto: 'Travail · Discipline · Réussite',
+    mentions: 'Mentions : TB · B · AB · P',
+    logo: null,
+  }),
   columns: Object.freeze(Object.fromEntries(TEMPLATE_COLUMNS.map((column) => [column.key, column.label]))),
   visible_columns: Object.freeze([...TEMPLATE_COLUMN_KEYS]),
   show_assessments: true,
   show_statistics: true,
-  signatures: Object.freeze(['Le professeur', 'Le chef d’établissement']),
+  signatures: Object.freeze(DEFAULT_SIGNATURES.slice(0, 2)),
 });
 
 const LOGO_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -49,8 +63,8 @@ export function normalizeTemplate(input = {}) {
   }
   const header = {
     school: shortString(rawHeader.school ?? '', 'header.school', 160),
-    motto: shortString(rawHeader.motto ?? '', 'header.motto', 160),
-    mentions: shortString(rawHeader.mentions ?? '', 'header.mentions', 240),
+    motto: shortString(rawHeader.motto ?? DEFAULT_TEMPLATE.header.motto, 'header.motto', 160),
+    mentions: shortString(rawHeader.mentions ?? DEFAULT_TEMPLATE.header.mentions, 'header.mentions', 240),
     logo,
   };
 
@@ -86,7 +100,11 @@ export function normalizeTemplate(input = {}) {
   if (!Array.isArray(rawSignatures) || rawSignatures.length > 3) {
     throw new Error('Invalid signatures: expected at most 3 strings');
   }
-  const signatures = rawSignatures.map((entry) => shortString(entry, 'signature', 80));
+  const signatures = rawSignatures.map((entry, index) => shortString(
+    entry || DEFAULT_SIGNATURES[index] || DEFAULT_SIGNATURES[2],
+    'signature',
+    80,
+  ));
 
   return { header, columns, visible_columns, show_assessments, show_statistics, signatures };
 }

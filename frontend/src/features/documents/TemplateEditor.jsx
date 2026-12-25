@@ -4,13 +4,22 @@ import { Button } from '../../components/Button.jsx';
 import { Card } from '../../components/Card.jsx';
 import { Input } from '../../components/Input.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { exportTemplateJson, parseTemplateJson, TEMPLATE_COLUMNS } from '../../exports/template.js';
+import {
+  DEFAULT_SIGNATURES,
+  DEFAULT_TEMPLATE,
+  FALLBACK_SCHOOL_NAME,
+  exportTemplateJson,
+  parseTemplateJson,
+  TEMPLATE_COLUMNS,
+} from '../../exports/template.js';
 
 function SectionTitle({ children }) {
   return <p className="mb-3 text-xs font-bold uppercase tracking-wide text-base-content/60">{children}</p>;
 }
 
-export function TemplateEditor({ template, onSave }) {
+const DEFAULT_NEW_SIGNATURE = DEFAULT_SIGNATURES[2];
+
+export function TemplateEditor({ template, onSave, establishment = '', context = null }) {
   const [draft, setDraft] = useState(template);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,6 +27,26 @@ export function TemplateEditor({ template, onSave }) {
   const showToast = useToast();
 
   useEffect(() => setDraft(template), [template]);
+
+  const fallbackSchool = establishment || FALLBACK_SCHOOL_NAME;
+  const headerPreview = {
+    school: draft.header.school || fallbackSchool,
+    motto: draft.header.motto || DEFAULT_TEMPLATE.header.motto,
+    mentions: draft.header.mentions || DEFAULT_TEMPLATE.header.mentions,
+  };
+
+  /** Conserve le profil comme source de vérité tant que l'école n'est pas personnalisée. */
+  function effectiveDraft() {
+    return {
+      ...draft,
+      header: {
+        ...draft.header,
+        school: draft.header.school === fallbackSchool ? '' : draft.header.school,
+      },
+      signatures: draft.signatures.map((entry, index) =>
+        entry || DEFAULT_SIGNATURES[index] || DEFAULT_NEW_SIGNATURE),
+    };
+  }
 
   function patchHeader(field, value) {
     setDraft((current) => ({ ...current, header: { ...current.header, [field]: value } }));
@@ -37,7 +66,7 @@ export function TemplateEditor({ template, onSave }) {
     setBusy(true);
     setError('');
     try {
-      await onSave(draft);
+      await onSave(effectiveDraft());
       showToast('Modèle de document enregistré sur l’appareil.');
     } catch (cause) {
       setError(`Modèle invalide : ${cause.message}`);
@@ -48,7 +77,7 @@ export function TemplateEditor({ template, onSave }) {
 
   function handleExport() {
     try {
-      const content = exportTemplateJson(draft);
+      const content = exportTemplateJson(effectiveDraft());
       const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
@@ -90,12 +119,34 @@ export function TemplateEditor({ template, onSave }) {
         <section>
           <SectionTitle>En-tête institutionnel</SectionTitle>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Input name="school" label="École / établissement" value={draft.header.school}
+            <Input name="school" label="École / établissement" value={headerPreview.school}
+              placeholder={FALLBACK_SCHOOL_NAME}
+              hint="Repris de votre profil ; modifiable ici pour ce modèle."
               onChange={(event) => patchHeader('school', event.target.value)} />
-            <Input name="motto" label="Devise" value={draft.header.motto}
+            <Input name="motto" label="Devise" value={headerPreview.motto}
+              placeholder={DEFAULT_TEMPLATE.header.motto}
+              hint="Affichée sous le nom de l’établissement."
               onChange={(event) => patchHeader('motto', event.target.value)} />
-            <Input name="mentions" label="Mentions" value={draft.header.mentions}
+            <Input name="mentions" label="Mentions" value={headerPreview.mentions}
+              placeholder={DEFAULT_TEMPLATE.header.mentions}
+              hint="Échelle ou précision imprimée en sous-titre."
               onChange={(event) => patchHeader('mentions', event.target.value)} />
+          </div>
+
+          <div className="mt-4 rounded-box border border-base-300 bg-base-200/40 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-base-content/60">Aperçu de l’en-tête (A4 portrait)</p>
+            <div className="rounded-field border-t-4 border-primary bg-base-100 p-3 shadow-sm">
+              <p className="text-base font-bold text-primary">{headerPreview.school}</p>
+              <p className="mt-0.5 text-xs text-base-content/70">
+                {[headerPreview.motto, headerPreview.mentions].filter(Boolean).join('   ·   ')}
+              </p>
+              {context && (
+                <p className="mt-2 border-t border-base-300 pt-2 text-xs font-medium text-base-content">
+                  {[context.className, context.subjectName, context.periodLabel].filter(Boolean).join(' — ')}
+                  {context.yearLabel ? ` · ${context.yearLabel}` : ''}
+                </p>
+              )}
+            </div>
           </div>
         </section>
 
@@ -116,6 +167,7 @@ export function TemplateEditor({ template, onSave }) {
                   {visible && (
                     <Input name={`label-${column.key}`} aria-label={`Libellé ${column.label}`}
                       className="w-40" inputClassName="min-h-9 text-sm"
+                      placeholder={column.label}
                       value={draft.columns[column.key]}
                       onChange={(event) => setDraft((current) => ({
                         ...current,
@@ -150,7 +202,8 @@ export function TemplateEditor({ template, onSave }) {
           <div className="grid gap-3 sm:grid-cols-3">
             {draft.signatures.map((signature, index) => (
               <Input key={index} name={`signature-${index}`} aria-label={`Signature ${index + 1}`}
-                value={signature}
+                placeholder="Intitulé de la signature"
+                value={signature || DEFAULT_SIGNATURES[index] || DEFAULT_NEW_SIGNATURE}
                 onChange={(event) => setDraft((current) => ({
                   ...current,
                   signatures: current.signatures.map((item, position) =>
@@ -160,7 +213,7 @@ export function TemplateEditor({ template, onSave }) {
           </div>
           {draft.signatures.length < 3 && (
             <Button size="sm" variant="outline" className="mt-2"
-              onClick={() => setDraft((current) => ({ ...current, signatures: [...current.signatures, ''] }))}>
+              onClick={() => setDraft((current) => ({ ...current, signatures: [...current.signatures, DEFAULT_NEW_SIGNATURE] }))}>
               Ajouter une signature
             </Button>
           )}

@@ -53,7 +53,7 @@ vi.mock('dexie-react-hooks', () => ({
     columns: { rank: 'Rang', name: 'Élève', moyenne: 'Moyenne' },
     show_assessments: true,
     show_statistics: true,
-    signatures: [''],
+    signatures: ['', ''],
   } }),
 }));
 
@@ -76,12 +76,18 @@ function renderPage() {
 }
 
 describe('DocumentsPage', () => {
-  it('propose les quatre types de documents sous forme de boutons', () => {
+  it('propose les quatre types de documents et préremplit tous les champs du modèle', () => {
     const { container } = renderPage();
     expect(screen.getByRole('heading', { name: 'Documents' })).toBeTruthy();
     for (const label of ['Fiche de notes', 'Récapitulatif annuel', 'Relevé individuel', 'Rapport statistique']) {
       expect(screen.getByRole('button', { name: new RegExp(label) })).toBeTruthy();
     }
+    expect(screen.getByLabelText('Établissement (en-tête)').value).toBe('École Primaire');
+    expect(screen.getByLabelText('École / établissement').value).toBe('École Primaire');
+    expect(screen.getByLabelText('Devise').value).toBe('Travail · Discipline · Réussite');
+    expect(screen.getByRole('textbox', { name: 'Mentions' }).value).toBe('Mentions : TB · B · AB · P');
+    expect(screen.getByLabelText('Signature 1').value).toBe('Le professeur');
+    expect(screen.getByLabelText('Signature 2').value).toBe('Le chef d’établissement');
     expect(container.querySelectorAll('a')).toHaveLength(0);
   });
 
