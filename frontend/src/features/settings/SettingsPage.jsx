@@ -10,12 +10,19 @@ import { getRepositories } from '../../db/repositories.js';
 import { BackupPanel } from '../documents/BackupPanel.jsx';
 import { useAutoSave } from '../../hooks/useAutoSave.js';
 import { useLocalProfile } from '../../hooks/useLocalProfile.js';
+import { useAuthSession } from '../../hooks/useAuthSession.js';
 
 export function SettingsPage() {
   const [profile, updateProfile] = useLocalProfile();
   const [name, setName] = useState(profile.name ?? '');
   const [establishment, setEstablishment] = useState(profile.establishment ?? '');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const { session, busy, register, login, logout } = useAuthSession();
   const showToast = useToast();
   const repos = getRepositories();
   const pendingCount = useLiveQuery(() => repos.pendingOutboxCount(), [repos], 0);
@@ -29,7 +36,7 @@ export function SettingsPage() {
     <>
       <PageHeader title="Paramètres" subtitle="Profil local et état des données sur cet appareil." />
       <div className="space-y-6">
-        <Card title="Profil local" description="Sans compte avant le jalon M4 : ces informations restent sur l'appareil.">
+        <Card title="Profil local" description="Ces informations restent sur l’appareil. Connectez un compte pour rattacher les données locales.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Input name="name" label="Nom de l'enseignant" value={name} onChange={(event) => {
               setName(event.target.value);
@@ -40,6 +47,50 @@ export function SettingsPage() {
               autoSave({ establishment: event.target.value });
             }} />
           </div>
+        </Card>
+
+        <Card title="Compte enseignant" description="Connectez-vous pour rattacher les données locales à votre compte. Les données restent accessibles sur l’appareil.">
+          {session?.teacher ? (
+            <div className="space-y-3">
+              <p className="text-sm">Connecté en tant que <span className="font-medium">{session.teacher.email}</span>.</p>
+              <p className="text-sm text-base-content/70">Les données locales sont rattachées à ce compte sur cet appareil.</p>
+              {session.attached?.keptExistingAccountDb && (
+                <p className="text-sm text-warning" role="status">Une base locale existait déjà pour ce compte sur cet appareil ; elle a été conservée.</p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" disabled={busy} onClick={() => {
+                  if ((pendingCount ?? 0) > 0) setConfirmLogout(true);
+                  else logout().then(() => showToast('Déconnecté. Les données locales restent sur cet appareil.')).catch((e) => setAuthError(e.message));
+                }}>{busy ? 'Traitement…' : 'Se déconnecter'}</Button>
+              </div>
+            </div>
+          ) : (
+            <form className="space-y-3" onSubmit={async (event) => {
+              event.preventDefault();
+              setAuthError('');
+              try {
+                const action = authMode === 'register' ? register : login;
+                const result = await action({ email, password, name });
+                setPassword('');
+                return result;
+              } catch (e) {
+                setAuthError(e.message === 'invalid_credentials' ? 'Email ou mot de passe incorrect.' : e.message === 'email_already_used' ? 'Cet email est déjà utilisé.' : 'Impossible de contacter le serveur.');
+              }
+            }}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input name="email" label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+                <Input name="password" label="Mot de passe" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+              </div>
+              {authError && <p className="text-sm text-error" role="alert">{authError}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="submit" disabled={busy}>{busy ? 'Traitement…' : (authMode === 'register' ? 'Créer un compte' : 'Se connecter')}</Button>
+                <Button type="button" variant="ghost" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setAuthError(''); }}>
+                  {authMode === 'register' ? 'J’ai déjà un compte' : 'Créer un compte'}
+                </Button>
+              </div>
+              <p className="text-xs text-base-content/70">Le mot de passe doit contenir au moins 8 caractères. La session expirée ne supprime pas les données locales.</p>
+            </form>
+          )}
         </Card>
 
         <Card title="Données locales" description="Aucune donnée n'est envoyée tant que la synchronisation n'est pas activée.">
@@ -71,6 +122,24 @@ export function SettingsPage() {
           await current.db.close();
           await current.db.delete();
           window.location.reload();
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Se déconnecter ?"
+        message="Des changements ne sont pas encore synchronisés. Ils resteront sur cet appareil, mais la synchronisation reprendra seulement après reconnexion."
+        confirmLabel="Se déconnecter"
+        danger
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={async () => {
+          setConfirmLogout(false);
+          try {
+            await logout();
+            showToast('Déconnecté. Les données locales restent sur cet appareil.');
+          } catch (e) {
+            setAuthError(e.message);
+          }
         }}
       />
     </>

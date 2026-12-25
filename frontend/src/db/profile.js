@@ -22,7 +22,7 @@ export function ensureLocalProfile() {
       // Profil corrompu : on repart sur un profil local vierge.
     }
   }
-  const profile = { id: newId(), name: '', establishment: '', lastSaisie: null };
+  const profile = { id: newId(), name: '', establishment: '', lastSaisie: null, accountBound: false };
   store.setItem(PROFILE_KEY, JSON.stringify(profile));
   return profile;
 }
@@ -30,4 +30,17 @@ export function ensureLocalProfile() {
 export function saveLocalProfile(profile) {
   storage().setItem(PROFILE_KEY, JSON.stringify(profile));
   return profile;
+}
+
+export function bindLocalProfileToAccount(teacher) {
+  const profile = ensureLocalProfile();
+  const next = {
+    ...profile,
+    id: teacher.id,
+    name: profile.name || teacher.name || '',
+    email: teacher.email,
+    accountBound: true,
+  };
+  saveLocalProfile(next);
+  return next;
 }

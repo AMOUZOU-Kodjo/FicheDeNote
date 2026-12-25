@@ -1,6 +1,7 @@
+import Dexie from 'dexie';
 import { createDatabase, ENTITY_TABLES } from './database.js';
 import { createRepository } from './repository.js';
-import { ensureLocalProfile, saveLocalProfile } from './profile.js';
+import { ensureLocalProfile, saveLocalProfile, bindLocalProfileToAccount } from './profile.js';
 import { gradeId } from './uuid.js';
 
 let currentDb = null;
@@ -36,6 +37,38 @@ export function closeRepositories() {
   currentDb = null;
   currentRepos = null;
   return db ? db.close() : Promise.resolve();
+}
+
+/**
+ * Rattache les données locales au compte (M4) :
+ * - si la base locale est celle du compte, ne fait rien ;
+ * - si la base locale actuelle est un profil local non lié, la renomme vers l'id du compte ;
+ * - si une base du compte existe déjà, garde la base du compte (pas d'écrasement silencieux).
+ */
+export async function attachLocalDataToAccount(teacher) {
+  const profile = ensureLocalProfile();
+  if (profile.id === teacher.id) {
+    const next = bindLocalProfileToAccount(teacher);
+    await closeRepositories();
+    return { profile: next, moved: false, keptExistingAccountDb: false };
+  }
+
+  await closeRepositories();
+  const sourceName = `carnet-notes-${profile.id}`;
+  const targetName = `carnet-notes-${teacher.id}`;
+  const targetExists = await Dexie.exists(targetName);
+  let moved = false;
+  let keptExistingAccountDb = false;
+
+  if (!targetExists && !profile.accountBound) {
+    await Dexie.rename(sourceName, targetName);
+    moved = true;
+  } else if (targetExists) {
+    keptExistingAccountDb = true;
+  }
+
+  const next = bindLocalProfileToAccount(teacher);
+  return { profile: next, moved, keptExistingAccountDb };
 }
 
 export { ensureLocalProfile, saveLocalProfile };

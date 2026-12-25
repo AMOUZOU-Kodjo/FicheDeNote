@@ -32,3 +32,8 @@ Principe : ne pas inventer de règle scolaire. Toute règle par défaut issue de
 2. **Formule personnalisable** (`course.formula`) : quel format et quelles règles les enseignants doivent-ils pouvoir exprimer ?
 3. **Note hors barème** : exclure, bloquer la saisie ou ramener au barème ?
 4. **Absence d'interrogation et de devoir** pour un élève : confirmer `Moy = Compo` avec signalement `incomplete`.
+
+| 2026-12-25 | Backend M4 sans dépendance npm | API Node.js ESM (`node:http` + `node:sqlite` + `node:crypto`) sans paquet npm, pour fonctionner dans l’environnement contraint. Les routes `/api/v1/auth/*` et `/api/v1/sync/*` sont posées ; le push/pull est idempotent et isolé par `teacher_id`. | Retenu (technique) |
+| 2026-12-25 | Authentification M4 | Mots de passe hachés Argon2id (`node:crypto`), jeton d’accès court signé (HS256), jeton de rafraîchissement 30 jours en cookie `HttpOnly`/`SameSite=Lax` (rotation à chaque refresh, révocation au logout/reset). Réponse générique sur mot de passe oublié. | Issu de `SKILL.md` §9 |
+| 2026-12-25 | Rattachement des données locales au compte | À la connexion/inscription, le profil local est lié au compte. Si la base Dexie locale n’était pas liée à un compte, elle est renommée vers `carnet-notes-<teacher_id>` ; si une base du compte existe déjà sur l’appareil, elle est conservée (pas d’écrasement silencieux). Les données locales restent accessibles hors ligne. | Issu de `SKILL.md` §7/§11 |
+| 2026-12-25 | Déconnexion avec outbox en attente | La déconnexion demande une confirmation explicite quand des changements locaux ne sont pas synchronisés ; la session locale est effacée mais la base locale n’est pas vidée. | Issu de `SKILL.md` §7 |
