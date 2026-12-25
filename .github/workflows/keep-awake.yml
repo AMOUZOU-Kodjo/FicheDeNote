@@ -1,0 +1,14 @@
+# Maintient le service Render éveillé (plan gratuit : mise en veille après ~15 min d'inactivité).
+name: Keep API awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health
+        run: curl -fsS https://carnet-notes-mfut.onrender.com/api/health

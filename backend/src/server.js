@@ -201,6 +201,11 @@ export async function createServer(options = {}) {
     }
   });
 
+  // Évite les ERR_CONNECTION_CLOSED lorsque le proxy (Render/Cloudflare) réutilise
+  // une connexion idle plus longtemps que le keep-alive par défaut de Node (5 s).
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
+
   return { server, db };
 }
 

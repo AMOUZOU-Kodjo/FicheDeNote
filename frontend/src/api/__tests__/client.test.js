@@ -6,8 +6,9 @@ afterEach(() => {
 });
 
 describe('api client', () => {
-  it('réessaie une fois si la connexion est coupée au réveil du serveur', async () => {
+  it('réessaie plusieurs fois si la connexion est coupée au réveil du serveur', async () => {
     const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({
         ok: true,
@@ -17,7 +18,16 @@ describe('api client', () => {
     vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn) => { fn(); return 0; });
 
     await expect(api.register({ email: 'a@b.com', password: 'password123' })).resolves.toEqual({ ok: true });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('abandonne après les tentatives et conserve une erreur réseau', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation((fn) => { fn(); return 0; });
+
+    await expect(api.register({ email: 'a@b.com', password: 'password123' })).rejects.toThrow(TypeError);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('ne réessaie pas une erreur HTTP (ex. 409)', async () => {

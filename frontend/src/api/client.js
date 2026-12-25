@@ -33,16 +33,22 @@ async function fetchOnce(path, { method, body, token }) {
   return json;
 }
 
+const RETRY_DELAYS_MS = [800, 2500, 6000];
+
 async function request(path, options = {}) {
-  try {
-    return await fetchOnce(path, options);
-  } catch (error) {
-    // Le premier réveil d'un hébergement à froid peut couper la connexion.
-    // Une seule tentative supplémentaire ; les opérations sont idempotentes (op_id).
-    if (!(error instanceof TypeError)) throw error;
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    return fetchOnce(path, options);
+  let lastError;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+    try {
+      return await fetchOnce(path, options);
+    } catch (error) {
+      lastError = error;
+      // Le réveil d'un hébergement à froid (Render) peut couper les premières
+      // connexions pendant plusieurs secondes ; les opérations sont idempotentes (op_id).
+      if (!(error instanceof TypeError) || attempt === RETRY_DELAYS_MS.length) break;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+    }
   }
+  throw lastError;
 }
 
 export const api = {
