@@ -2,8 +2,15 @@ import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { config } from './config.js';
-import { openStore, createTeacher, getTeacherByEmail, getTeacherById, getRefreshSessionByHash, revokeRefreshSession, revokeAllRefreshSessions, now } from './store.js';
-import { issueAccessToken, issueRefreshToken, rotateRefreshToken, makePasswordHash, verifyPassword, parseCookies, refreshCookie, verifyAccessToken, hashToken } from './auth.js';
+import {
+  openStore, createTeacher, getTeacherByEmail, getTeacherById,
+  getRefreshSessionByHash, revokeRefreshSession, revokeAllRefreshSessions,
+  savePasswordReset, getPasswordReset, markPasswordResetUsed, updateTeacherPassword, now,
+} from './store.js';
+import {
+  issueAccessToken, issueRefreshToken, rotateRefreshToken, makePasswordHash, verifyPassword,
+  parseCookies, refreshCookie, verifyAccessToken, hashToken,
+} from './auth.js';
 import { handlePush, handlePull } from './sync.js';
 
 function corsHeaders(origin) {
@@ -46,8 +53,8 @@ function teacherPayload(teacher) {
   return { id: teacher.id, email: teacher.email, name: teacher.name ?? '' };
 }
 
-export function createServer(options = {}) {
-  const db = options.db ?? openStore(config.dbPath);
+export async function createServer(options = {}) {
+  const db = options.db ?? await openStore({ dbPath: config.dbPath, databaseUrl: config.databaseUrl });
   const loginHits = new Map();
 
   function send(req, res, status, body, headers = {}) {
@@ -61,12 +68,12 @@ export function createServer(options = {}) {
     res.end(data);
   }
 
-  function requireAuth(req) {
+  async function requireAuth(req) {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
     const payload = token ? verifyAccessToken(token) : null;
     if (!payload) throw Object.assign(new Error('unauthorized'), { status: 401 });
-    const teacher = getTeacherById(db, payload.sub);
+    const teacher = await getTeacherById(db, payload.sub);
     if (!teacher) throw Object.assign(new Error('unauthorized'), { status: 401 });
     return teacher;
   }
@@ -86,9 +93,9 @@ export function createServer(options = {}) {
     const password = body.password;
     if (!isEmail(email)) return send(req, res, 400, { error: 'invalid_email' });
     assertPassword(password);
-    if (getTeacherByEmail(db, email)) return send(req, res, 409, { error: 'email_already_used' });
-    const teacher = createTeacher(db, { email, name, passwordHash: await makePasswordHash(password) });
-    const refresh = issueRefreshToken(db, teacher.id);
+    if (await getTeacherByEmail(db, email)) return send(req, res, 409, { error: 'email_already_used' });
+    const teacher = await createTeacher(db, { email, name, passwordHash: await makePasswordHash(password) });
+    const refresh = await issueRefreshToken(db, teacher.id);
     const accessToken = issueAccessToken(teacher);
     send(req, res, 201, { teacher: teacherPayload(teacher), access_token: accessToken, expires_in: config.accessTtlSeconds }, {
       'set-cookie': refreshCookie(refresh.token),
@@ -101,10 +108,10 @@ export function createServer(options = {}) {
     const password = typeof body.password === 'string' ? body.password : '';
     rateLimit(`${req.socket.remoteAddress ?? 'ip'}:${email || 'none'}`);
     if (!isEmail(email)) return send(req, res, 400, { error: 'invalid_credentials' });
-    const teacher = getTeacherByEmail(db, email);
+    const teacher = await getTeacherByEmail(db, email);
     const ok = teacher ? await verifyPassword(password, teacher.password_hash) : false;
     if (!teacher || !ok) return send(req, res, 401, { error: 'invalid_credentials' });
-    const refresh = issueRefreshToken(db, teacher.id);
+    const refresh = await issueRefreshToken(db, teacher.id);
     send(req, res, 200, { teacher: teacherPayload(teacher), access_token: issueAccessToken(teacher), expires_in: config.accessTtlSeconds }, {
       'set-cookie': refreshCookie(refresh.token),
     });
@@ -114,7 +121,7 @@ export function createServer(options = {}) {
     const cookies = parseCookies(req.headers.cookie || '');
     const token = cookies.refresh_token;
     if (!token) return send(req, res, 401, { error: 'missing_refresh_token' });
-    const rotated = rotateRefreshToken(db, token);
+    const rotated = await rotateRefreshToken(db, token);
     if (!rotated) return send(req, res, 401, { error: 'invalid_refresh_token' }, { 'set-cookie': refreshCookie('', { clear: true }) });
     send(req, res, 200, { teacher: teacherPayload(rotated.teacher), access_token: issueAccessToken(rotated.teacher), expires_in: config.accessTtlSeconds }, {
       'set-cookie': refreshCookie(rotated.refreshToken),
@@ -125,8 +132,8 @@ export function createServer(options = {}) {
     const cookies = parseCookies(req.headers.cookie || '');
     const token = cookies.refresh_token;
     if (token) {
-      const session = getRefreshSessionByHash(db, hashToken(token));
-      if (session) revokeRefreshSession(db, session.id);
+      const session = await getRefreshSessionByHash(db, hashToken(token));
+      if (session) await revokeRefreshSession(db, session.id);
     }
     send(req, res, 200, { ok: true }, { 'set-cookie': refreshCookie('', { clear: true }) });
   }
@@ -136,12 +143,10 @@ export function createServer(options = {}) {
     const email = normalizeEmail(body.email);
     let resetToken;
     if (isEmail(email)) {
-      const teacher = getTeacherByEmail(db, email);
+      const teacher = await getTeacherByEmail(db, email);
       if (teacher) {
         resetToken = randomUUID();
-        db.prepare(`CREATE TABLE IF NOT EXISTS password_resets (token_hash TEXT PRIMARY KEY, teacher_id TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL)`).run();
-        db.prepare(`INSERT INTO password_resets (token_hash, teacher_id, expires_at, created_at) VALUES (?, ?, ?, ?)`)
-          .run(hashToken(resetToken), teacher.id, new Date(Date.now() + 30 * 60 * 1000).toISOString(), now());
+        await savePasswordReset(db, { tokenHash: hashToken(resetToken), teacherId: teacher.id, expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() });
         // No email delivery in M4; token intentionally not logged.
       }
     }
@@ -155,15 +160,14 @@ export function createServer(options = {}) {
     const token = typeof body.token === 'string' ? body.token : '';
     const password = body.password;
     assertPassword(password);
-    db.prepare(`CREATE TABLE IF NOT EXISTS password_resets (token_hash TEXT PRIMARY KEY, teacher_id TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT, created_at TEXT NOT NULL)`).run();
-    const row = db.prepare('SELECT * FROM password_resets WHERE token_hash = ?').get(hashToken(token));
+    const row = await getPasswordReset(db, hashToken(token));
     if (!row || row.used_at || new Date(row.expires_at).getTime() <= Date.now()) {
       return send(req, res, 400, { error: 'invalid_or_expired_token' });
     }
     const passwordHash = await makePasswordHash(password);
-    db.prepare('UPDATE teachers SET password_hash = ?, updated_at = ? WHERE id = ?').run(passwordHash, now(), row.teacher_id);
-    db.prepare('UPDATE password_resets SET used_at = ? WHERE token_hash = ?').run(now(), hashToken(token));
-    revokeAllRefreshSessions(db, row.teacher_id);
+    await updateTeacherPassword(db, row.teacher_id, passwordHash);
+    await markPasswordResetUsed(db, hashToken(token));
+    await revokeAllRefreshSessions(db, row.teacher_id);
     send(req, res, 200, { ok: true });
   }
 
@@ -179,20 +183,20 @@ export function createServer(options = {}) {
       if (req.method === 'POST' && url.pathname === '/api/v1/auth/forgot-password') return await handleForgotPassword(req, res);
       if (req.method === 'POST' && url.pathname === '/api/v1/auth/reset-password') return await handleResetPassword(req, res);
       if (url.pathname === '/api/v1/sync/push' && req.method === 'POST') {
-        const teacher = requireAuth(req);
-        return send(req, res, 200, handlePush(db, teacher, await readJson(req)));
+        const teacher = await requireAuth(req);
+        return send(req, res, 200, await handlePush(db, teacher, await readJson(req)));
       }
       if (url.pathname === '/api/v1/sync/pull' && req.method === 'GET') {
-        const teacher = requireAuth(req);
+        const teacher = await requireAuth(req);
         const cursor = Number(url.searchParams.get('cursor') ?? '0');
         const limit = Math.min(Number(url.searchParams.get('limit') ?? '100') || 100, 500);
-        return send(req, res, 200, handlePull(db, teacher, { cursor, limit }));
+        return send(req, res, 200, await handlePull(db, teacher, { cursor, limit }));
       }
       return send(req, res, 404, { error: 'not_found' });
     } catch (error) {
       const status = error.status ?? 500;
       const message = status >= 500 ? 'internal_error' : (error.message || 'error');
-      if (status >= 500) console.error('server_error');
+      if (status >= 500) console.error('server_error', error?.message ?? error);
       return send(req, res, status, { error: message });
     }
   });
@@ -202,7 +206,7 @@ export function createServer(options = {}) {
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const { server } = createServer();
+  const { server } = await createServer();
   server.listen(config.port, config.host, () => {
     console.log(`API listening on http://${config.host}:${config.port}`);
   });

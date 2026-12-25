@@ -7,8 +7,8 @@ import { openStore } from '../src/store.js';
 process.env.NODE_ENV = 'test';
 
 async function startServer() {
-  const db = openStore(':memory:');
-  const { server } = createServer({ db });
+  const db = await openStore(':memory:');
+  const { server } = await createServer({ db });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const port = server.address().port;

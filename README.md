@@ -23,6 +23,19 @@ npm install
 npm run dev
 ```
 
+Backend API (optionnel en local, requis pour compte/sync) :
+
+```bash
+cd backend
+cp .env.example .env   # renseigner APP_SECRET ; DATABASE_URL pour Postgres/Neon
+npm install
+npm run dev
+```
+
+- Sans `DATABASE_URL`, le backend utilise un SQLite local (`backend/data/app.db`) — pratique en dev.
+- Avec `DATABASE_URL`, le backend utilise PostgreSQL (ex. Neon) — recommandé en déploiement.
+- Frontend : définir `VITE_API_URL` vers l'URL de l'API (ex. `http://127.0.0.1:3001`).
+
 ## Tester et compiler
 
 ```bash

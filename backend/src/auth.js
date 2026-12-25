@@ -39,7 +39,9 @@ export function verifyAccessToken(token) {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
     const payload = JSON.parse(fromB64url(body));
-    if (payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (payload.v !== ACCESS_PREFIX) return null;
+    if (typeof payload.exp !== 'number' || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+    if (typeof payload.sub !== 'string') return null;
     return payload;
   } catch {
     return null;
@@ -47,107 +49,69 @@ export function verifyAccessToken(token) {
 }
 
 export function hashToken(token) {
-  return createHash('sha256').update(token).digest('hex');
+  return createHash('sha256').update(String(token)).digest('hex');
 }
 
-export function issueRefreshToken(db, teacherId) {
+export async function issueRefreshToken(db, teacherId) {
   const token = randomToken(48);
   const id = randomUUID();
   const expiresAt = new Date(Date.now() + config.refreshTtlSeconds * 1000).toISOString();
-  saveRefreshSession(db, { id, teacherId, tokenHash: hashToken(token), expiresAt });
-  return { token, id, expiresAt };
+  await saveRefreshSession(db, { id, teacherId, tokenHash: hashToken(token), expiresAt });
+  return { id, token, expiresAt };
 }
 
-export function rotateRefreshToken(db, token) {
-  const session = getRefreshSessionByHash(db, hashToken(token));
-  if (!session || session.revoked_at) return null;
+export async function rotateRefreshToken(db, token) {
+  const session = await getRefreshSessionByHash(db, hashToken(token));
+  if (!session) return null;
+  if (session.revoked_at) return null;
   if (new Date(session.expires_at).getTime() <= Date.now()) return null;
-  const teacher = getTeacherById(db, session.teacher_id);
+  const teacher = await getTeacherById(db, session.teacher_id);
   if (!teacher) return null;
-  const next = issueRefreshToken(db, teacher.id);
-  revokeRefreshSession(db, session.id, next.id);
-  return { teacher, refreshToken: next.token, refreshExpiresAt: next.expiresAt };
+  const next = await issueRefreshToken(db, session.teacher_id);
+  await revokeRefreshSession(db, session.id, next.id);
+  return { teacher, refreshToken: next.token };
 }
 
-export async function hashPassword(password) {
-  const { argon2 } = await import('node:crypto');
-  const { promisify } = await import('node:util');
-  const fn = promisify(argon2);
-  return fn('argon2id', {
-    message: password,
-    nonce: randomToken(16),
-    parallelism: 1,
-    tagLength: 32,
-    memory: 19456,
-    passes: 2,
-  }).then((buf) => buf.toString('base64'));
-}
-
-export async function verifyPassword(password, hash) {
-  // Stored as base64 derived key only for local-dev simplicity is NOT acceptable.
-  // We store phc-like encoded string produced below.
-  const { argon2 } = await import('node:crypto');
-  const { promisify } = await import('node:util');
-  const fn = promisify(argon2);
-  try {
-    // hash format: argon2id$v=1$m=19456,t=2,p=1$<saltB64>$<hashB64>
-    const parts = String(hash).split('$');
-    if (parts.length !== 5 || parts[0] !== 'argon2id') return false;
-    const params = Object.fromEntries(parts[2].split(',').map((p) => p.split('=')));
-    const salt = Buffer.from(parts[3], 'base64');
-    const expected = Buffer.from(parts[4], 'base64');
-    const actual = await fn('argon2id', {
-      message: password,
-      nonce: salt,
-      parallelism: Number(params.p),
-      tagLength: expected.length,
-      memory: Number(params.m),
-      passes: Number(params.t),
-    });
-    return actual.length === expected.length && timingSafeEqual(actual, expected);
-  } catch {
-    return false;
-  }
-}
-
-export async function makePasswordHash(password) {
-  const { argon2 } = await import('node:crypto');
-  const { promisify } = await import('node:util');
-  const fn = promisify(argon2);
-  const salt = Buffer.from(randomToken(16), 'base64url');
-  const derived = await fn('argon2id', {
-    message: password,
-    nonce: salt,
-    parallelism: 1,
-    tagLength: 32,
-    memory: 19456,
-    passes: 2,
-  });
-  return `argon2id$v=1$m=19456,t=2,p=1$${salt.toString('base64')}$${Buffer.from(derived).toString('base64')}`;
-}
-
-export function parseCookies(header = '') {
-  return Object.fromEntries(
-    header
-      .split(';')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part) => {
-        const index = part.indexOf('=');
-        if (index < 0) return [part, ''];
-        return [decodeURIComponent(part.slice(0, index)), decodeURIComponent(part.slice(index + 1))];
-      }),
-  );
-}
-
-export function refreshCookie(token, { maxAge = config.refreshTtlSeconds, clear = false } = {}) {
+export function refreshCookie(token, options = {}) {
   const parts = [
-    `refresh_token=${clear ? '' : encodeURIComponent(token)}`,
+    `refresh_token=${token ?? ''}`,
     'Path=/api/v1/auth',
     'HttpOnly',
     'SameSite=Lax',
-    `Max-Age=${clear ? 0 : maxAge}`,
+    `Max-Age=${options.clear ? 0 : config.refreshTtlSeconds}`,
   ];
   if (config.cookieSecure) parts.push('Secure');
   return parts.join('; ');
+}
+
+export function parseCookies(header = '') {
+  const out = {};
+  for (const part of String(header).split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (!name) continue;
+    out[name] = rest.join('=');
+  }
+  return out;
+}
+
+export async function makePasswordHash(password) {
+  const salt = randomToken(16);
+  const N = 16384, r = 8, p = 1, keylen = 64;
+  const { scryptSync } = await import('node:crypto');
+  const derived = scryptSync(String(password), salt, keylen, { N, r, p }).toString('base64url');
+  return `scrypt$${N}$${r}$${p}$${salt}$${derived}`;
+}
+
+export async function verifyPassword(password, stored) {
+  try {
+    const [algo, n, r, p, salt, expected] = String(stored).split('$');
+    if (algo !== 'scrypt' || !salt || !expected) return false;
+    const { scryptSync, timingSafeEqual: tse } = await import('node:crypto');
+    const exp = Buffer.from(expected, 'base64url');
+    const derived = scryptSync(String(password), salt, exp.length, { N: Number(n), r: Number(r), p: Number(p) });
+    if (derived.length !== exp.length) return false;
+    return tse(derived, exp);
+  } catch {
+    return false;
+  }
 }

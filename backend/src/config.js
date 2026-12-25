@@ -5,7 +5,10 @@ const DEFAULT_DEV_SECRET = 'dev-only-secret-change-me';
 
 export const config = {
   port: Number(process.env.PORT ?? 3001),
-  host: process.env.HOST ?? '127.0.0.1',
+  host: process.env.HOST ?? '0.0.0.0',
+  // PostgreSQL (Neon/Render/etc). When set, SQLite is ignored.
+  databaseUrl: process.env.DATABASE_URL ?? '',
+  // Local SQLite fallback (dev/tests/offline self-host).
   dbPath: process.env.DB_PATH ?? fileURLToPath(new URL('../data/app.db', import.meta.url)),
   corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173,http://127.0.0.1:5173',
   accessTtlSeconds: Number(process.env.ACCESS_TTL_SECONDS ?? 15 * 60),
