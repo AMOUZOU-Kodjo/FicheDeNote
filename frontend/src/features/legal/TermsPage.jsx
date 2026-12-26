@@ -16,6 +16,8 @@ import {
   TERMS_VERSION,
 } from '../../config/legal.js';
 
+const INLINE_LINK = 'link link-primary inline-block break-all py-2.5';
+
 const SECTIONS = [
   { id: 'editeur', label: 'Éditeur' },
   { id: 'objet', label: 'Objet' },
@@ -35,6 +37,7 @@ export function TermsPage() {
   return (
     <>
       <PageHeader
+        large
         title="Conditions générales d’utilisation"
         subtitle="Règles d’utilisation de « Carnet de notes », outil de gestion pédagogique hors ligne pour enseignants."
         actions={
@@ -50,62 +53,66 @@ export function TermsPage() {
 
       <div className="space-y-6">
         <Card
+          large
           title={`Version ${TERMS_VERSION} — en vigueur depuis le ${TERMS_EFFECTIVE_DATE}`}
           description="Conditions provisoires publiées par l’éditeur du Service."
         >
-          <p className="text-sm text-base-content/80">
+          <p className="text-base leading-relaxed text-base-content/85">
             Ces conditions ont été rédigées pour « Carnet de notes », édité par {SITE_PUBLISHER_NAME}. Elles peuvent
             être amenées à évoluer : la version en vigueur, datée, est toujours celle publiée sur cette page. Pour toute
             question ou demande, écrivez à{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>. Ce document ne
+            <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>. Ce document ne
             constitue pas un avis juridique.
           </p>
           <nav aria-label="Sections des conditions générales" className="mt-4 flex flex-wrap gap-2">
             {SECTIONS.map(({ id, label }) => (
-              <a key={id} href={`#${id}`} className="link link-primary inline-flex min-h-11 items-center px-2 text-sm">{label}</a>
+              <a key={id} href={`#${id}`} className="link link-primary inline-flex min-h-11 items-center px-2 text-base">{label}</a>
             ))}
           </nav>
         </Card>
 
         <Card
+          large
           id="editeur"
           title="1. Éditeur et définitions"
           description="Identification du service et des parties."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
-              <span className="font-medium text-base-content">Éditeur du Service :</span> M. {SITE_PUBLISHER_NAME},{' '}
+              <span className="font-semibold text-base-content">Éditeur du Service :</span> M. {SITE_PUBLISHER_NAME},{' '}
               {SITE_PUBLISHER_ROLE.toLowerCase()}, agissant à titre personnel. Les communications écrites relatives au
               Service (questions, demandes d’accès, de rectification ou de suppression) s’adressent à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>.
             </p>
             <p>
-              <span className="font-medium text-base-content">Le Service :</span> l’application web installable
-              « Carnet de notes » accessible à <a href={SITE_PUBLIC_URL} className="link link-primary inline-block break-all py-[13px]">{SITE_PUBLIC_URL}</a>{' '}
-              (ou toute adresse publique qui lui serait substituée), ainsi que son API de synchronisation et ses
+              <span className="font-semibold text-base-content">Le Service :</span> l’application web installable
+              « Carnet de notes » accessible à{' '}
+              <a href={SITE_PUBLIC_URL} className={INLINE_LINK}>{SITE_PUBLIC_URL}</a>{' '}
+              (ou toute adresse publique qui lui serait substituée), ainsi que son serveur de synchronisation et ses
               documents associés.
             </p>
             <p>
-              <span className="font-medium text-base-content">L’Utilisateur :</span> toute personne qui utilise le Service,
+              <span className="font-semibold text-base-content">L’Utilisateur :</span> toute personne qui utilise le Service,
               avec ou sans compte, pour gérer ses classes et ses notes.
             </p>
             <p>
-              <span className="font-medium text-base-content">Données pédagogiques :</span> années scolaires, périodes,
+              <span className="font-semibold text-base-content">Données pédagogiques :</span> années scolaires, périodes,
               classes, matières, cours, élèves, évaluations, notes, modèles de documents et fichiers générés.
             </p>
             <p>
-              <span className="font-medium text-base-content">Version et entrée en vigueur :</span> version{' '}
+              <span className="font-semibold text-base-content">Version et entrée en vigueur :</span> version{' '}
               {TERMS_VERSION}, applicable à compter du {TERMS_EFFECTIVE_DATE}.
             </p>
           </div>
         </Card>
 
         <Card
+          large
           id="objet"
           title="2. Objet du Service"
           description="Un outil d’aide à la saisie, au calcul et à l’édition, pas une validation administrative."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               Le Service permet à un enseignant de saisir ses classes, ses élèves et ses notes, de calculer moyennes,
               rangs (méthode « 1, 2, 2, 4 »), appréciations et statistiques, et de générer des fiches PDF A4 portrait
@@ -113,12 +120,12 @@ export function TermsPage() {
               entre appareils sont facultatives.
             </p>
             <p>
-              L’inscription et l’utilisation du Service sont <span className="font-medium text-base-content">gratuites</span>,
+              L’inscription et l’utilisation du Service sont <span className="font-semibold text-base-content">gratuites</span>,
               sans limite d’usage dans le cadre d’une utilisation pédagogique normale. Aucune option payante ni formule
               premium n’est proposée à ce jour.
             </p>
             <p>
-              Le Service est un <span className="font-medium text-base-content">outil d’aide pédagogique</span> : il ne
+              Le Service est un <span className="font-semibold text-base-content">outil d’aide pédagogique</span> : il ne
               remplace ni la validation de l’établissement, ni un système officiel de gestion scolaire, ni un diplôme ou
               un relevé certifié. L’établissement reste seul compétent pour valider, signer et diffuser les résultats.
             </p>
@@ -126,37 +133,39 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="compte"
           title="3. Accès au Service et compte"
           description="Profil local sans compte, ou compte personnel pour la synchronisation."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               Sans compte, l’Utilisateur peut utiliser toutes les fonctions locales sur son appareil. Pour synchroniser
               ses données, il crée un compte avec une adresse e-mail et un mot de passe d’au moins 8 caractères ;
-              le mot de passe est haché côté serveur et n’est jamais conservé en clair. Une session est maintenue par
-              un cookie HttpOnly et un jeton d’accès de courte durée.
+              ce mot de passe est protégé sur le serveur et n’est jamais conservé en clair. Un cookie de connexion
+              et une session de courte durée permettent de rester connecté sans ressaisir son mot de passe à chaque page.
             </p>
             <p>
               Le Service s’adresse aux enseignants et personnels pédagogiques. La création d’un compte suppose d’être
               majeur, ou d’avoir l’autorisation de son représentant légal. Chaque compte est personnel et destiné à un
               usage individuel : le partage d’identifiants entre collègues est déconseillé, afin de préserver
-              l’isolation des données de chaque enseignant et la traçabilité des conflits de synchronisation.
+              la séparation des données de chaque enseignant et la clarté des écarts à vérifier lors d’une synchronisation.
             </p>
             <p>
               L’Utilisateur est responsable de la confidentialité de son mot de passe et de son appareil. Il doit
               signaler sans délai toute perte, vol ou utilisation non autorisée de son compte à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>.
             </p>
           </div>
         </Card>
 
         <Card
+          large
           id="hors-ligne"
           title="4. Fonctionnement hors ligne et synchronisation"
           description="Aucune note n’est écrasée automatiquement."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               L’interface, les polices et les moteurs de calcul et d’export sont installés sur l’appareil : la saisie,
               les calculs, les statistiques, la sauvegarde fichier et les exports fonctionnent en mode avion. Seuls
@@ -169,15 +178,16 @@ export function TermsPage() {
               Une période clôturée verrouille les modifications de notes et d’évaluations jusqu’à réouverture explicite.
             </p>
             <p>
-              <span className="font-medium text-base-content">Attention :</span> effacer les données du site dans le
+              <span className="font-semibold text-base-content">Attention :</span> effacer les données du site dans le
               navigateur, réinitialiser les données locales depuis Paramètres ou désinstaller l’application sans
-              synchronisation ni sauvegarde fichier supprime définitivement les saisies non synchronisées de cet appareil.
-              L’Utilisateur est invité à télécharger régulièrement une sauvegarde JSON depuis Paramètres.
+              synchronisation ni fichier de sauvegarde supprime définitivement les saisies non synchronisées de cet appareil.
+              L’Utilisateur est invité à télécharger régulièrement une sauvegarde depuis Paramètres.
             </p>
           </div>
         </Card>
 
         <Card
+          large
           id="engagements"
           title="5. Engagements de l’Utilisateur"
           description="Une utilisation conforme, notamment au regard des élèves mineurs."
@@ -203,7 +213,7 @@ export function TermsPage() {
               ],
               [
                 'Usage du Service',
-                'Ne pas détourner, automatiser abusivement ou surcharger le Service, ni contourner le verrouillage d’une période clôturée ou les mécanismes d’isolation entre comptes.',
+                'Ne pas détourner, automatiser abusivement ou surcharger le Service, ni contourner le verrouillage d’une période clôturée ou la séparation des données entre comptes.',
               ],
               [
                 'Sauvegarde',
@@ -214,11 +224,12 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="propriete"
           title="6. Propriété intellectuelle"
           description="Le Service d’un côté, vos données de l’autre."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               Le Service — son code, son interface, son moteur de calcul, ses modèles, son nom et ses visuels — est
               protégé au titre de la propriété intellectuelle et appartient à {SITE_PUBLISHER_NAME} (© {new Date().getFullYear()}{' '}
@@ -227,10 +238,9 @@ export function TermsPage() {
               autorisation écrite préalable.
             </p>
             <p>
-              Les polices embarquées dans l’application et les documents générés (Quicksand et Noto Sans) sont des
-              polices libres distribuées sous SIL Open Font License 1.1 et utilisées dans le respect de cette licence
-              et de leurs mentions de copyright. Les bibliothèques tierces utilisées conservent leurs licences propres,
-              mentionnées dans les dépendances du projet.
+              Les polices utilisées dans l’application et les documents générés (Quicksand et Noto Sans) sont des
+              polices libres, utilisées dans le respect de leur licence (SIL Open Font License 1.1) et de leurs mentions
+              d’auteur. Les composants tiers qui font fonctionner l’application conservent leurs licences propres.
             </p>
             <p>
               L’Utilisateur conserve la propriété exclusive de ses Données pédagogiques et des documents qu’il génère.
@@ -246,14 +256,15 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="disponibilite"
           title="7. Disponibilité, maintenance et garanties"
           description="Le service est fourni « en l’état »."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
-              Le Service est fourni « en l’état », sans engagement de niveau de service (SLA) ni garantie de disponibilité
-              continue. L’API peut notamment avoir besoin de quelques secondes pour se réactiver après une période
+              Le Service est fourni « en l’état », sans engagement de disponibilité continue. Le serveur de
+              synchronisation peut notamment avoir besoin de quelques secondes pour se réactiver après une période
               d’inactivité ; les tentatives d’envoi sont alors réessayées automatiquement et les données locales restent
               intactes. Des maintenances ou incidents chez les hébergeurs peuvent rendre la synchronisation
               temporairement indisponible, sans créneau ni préavis garantis.
@@ -261,7 +272,7 @@ export function TermsPage() {
             <p>
               Le mode hors ligne et la sauvegarde fichier permettent de continuer à travailler sans réseau. L’Éditeur
               s’efforce de rétablir le service en cas d’incident signalé à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>.
             </p>
             <p>
               L’Éditeur ne garantit pas que les documents produits soient acceptés par une administration ou un
@@ -271,11 +282,12 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="responsabilite"
           title="8. Responsabilité"
           description="Répartition des responsabilités et limites."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               L’Utilisateur reste responsable de l’exactitude de ses saisies, de la validation pédagogique des
               résultats, de la conservation de ses sauvegardes et de la diffusion conforme des documents nominatifs.
@@ -296,22 +308,24 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="donnees"
           title="9. Données personnelles et suppression"
-          description="Voir la politique de confidentialité pour l’inventaire complet."
+          description="Voir la politique de confidentialité pour le détail complet."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               Le traitement des données personnelles est décrit dans la{' '}
-              <Link to="/politique-de-confidentialite" className="link link-primary inline-block py-[13px]">
+              <Link to="/politique-de-confidentialite" className="link link-primary inline-block py-2.5">
                 politique de confidentialité
               </Link>{' '}
-              : données collectées, finalités, cookies et stockage local, durées de conservation et contact.
+              : informations enregistrées, finalités, cookies et données locales, durées de conservation et contact.
             </p>
             <p>
               L’Utilisateur peut effacer immédiatement les données présentes sur son appareil depuis Paramètres.
               La suppression définitive du compte et des données synchronisées côté serveur est aujourd’hui traitée
-              manuellement sur demande à <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a> :
+              manuellement sur demande à{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a> :
               indiquez l’adresse e-mail du compte concerné (ou le nom de l’établissement si vous n’avez pas créé de
               compte, et votre qualité). Un accusé de réception est envoyé, puis la suppression est confirmée par e-mail
               dans un délai raisonnable, en principe sous {TERMS_DELETION_DAYS} jours. Les demandes concernant un élève
@@ -321,11 +335,12 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="duree"
           title="10. Durée, suspension et fermeture du Service"
           description="Pas d’engagement de durée minimale pour l’Utilisateur."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
               L’Utilisateur peut cesser d’utiliser le Service à tout moment, sans formalité, en effaçant ses données
               locales et, le cas échéant, en demandant la suppression de son compte. Aucune durée minimale d’utilisation
@@ -335,22 +350,23 @@ export function TermsPage() {
               En cas d’usage abusif, frauduleux ou contraire aux présentes conditions, l’Éditeur peut suspendre un
               compte. La suspension est notifiée à l’adresse e-mail du compte, avec indication du motif ; l’Utilisateur
               peut contester cette décision ou demander la suppression de ses données en écrivant à{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>.
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>.
             </p>
             <p>
               Si l’Éditeur décidait d’arrêter définitivement le Service, un préavis d’au moins {TERMS_NOTICE_DAYS} jours
               serait publié sur le site et adressé par e-mail aux comptes connectés, afin de permettre à chacun de
-              télécharger une sauvegarde JSON de ses données avant la fermeture.
+              télécharger un fichier de sauvegarde de ses données avant la fermeture.
             </p>
           </div>
         </Card>
 
         <Card
+          large
           id="modifications"
           title="11. Modification des présentes conditions"
           description="Une version datée est toujours consultable ici."
         >
-          <p className="text-sm text-base-content/80">
+          <p className="text-base leading-relaxed text-base-content/85">
             L’Éditeur peut mettre à jour ces conditions pour tenir compte d’évolutions légales ou du Service. La version
             en vigueur est celle publiée sur cette page, avec sa date et son numéro de version. Les ajustements mineurs
             (corrections, évolutions techniques sans incidence sur les droits des utilisateurs) prennent effet dès leur
@@ -360,20 +376,21 @@ export function TermsPage() {
         </Card>
 
         <Card
+          large
           id="droit"
           title="12. Droit applicable et contact"
           description="Pour toute question, demande de suppression ou contestation."
         >
-          <div className="space-y-3 text-sm text-base-content/80">
+          <div className="space-y-3 text-base leading-relaxed text-base-content/85">
             <p>
-              Les présentes conditions sont régies par le <span className="font-medium text-base-content">droit togolais</span>,
+              Les présentes conditions sont régies par le <span className="font-semibold text-base-content">droit togolais</span>,
               notamment la loi n° 2019-014 relative à la protection des données personnelles. En cas de litige,
               l’Utilisateur s’efforce d’abord de trouver une solution amiable en écrivant à l’Éditeur ; à défaut
               d’accord, les tribunaux compétents de Lomé sont seuls compétents.
             </p>
             <p>
               Éditeur : {SITE_PUBLISHER_NAME} ({SITE_PUBLISHER_ROLE}). Contact :{' '}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="link link-primary inline-block break-all py-[13px]">{CONTACT_EMAIL}</a>. Les demandes et
+              <a href={`mailto:${CONTACT_EMAIL}`} className={INLINE_LINK}>{CONTACT_EMAIL}</a>. Les demandes et
               signalements reçoivent une réponse dans un délai raisonnable, en principe sous {TERMS_RESPONSE_DAYS} jours.
             </p>
           </div>

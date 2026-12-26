@@ -1,7 +1,7 @@
 export function LegalTable({ headers, rows }) {
   return (
     <div className="overflow-x-auto rounded-field border border-base-300">
-      <table className="legal-table table table-sm w-full min-w-0 text-sm sm:min-w-[36rem]">
+      <table className="legal-table table w-full min-w-0 text-base sm:min-w-[36rem]">
         <thead>
           <tr className="bg-base-200/70 text-base-content">
             {headers.map((header) => <th key={header} className="whitespace-nowrap font-semibold">{header}</th>)}
