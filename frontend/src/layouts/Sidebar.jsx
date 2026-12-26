@@ -11,7 +11,7 @@ function MenuItems({ collapsed, onSelect }) {
         <li key={to}>
           <NavLink
             to={to}
-            end={to === '/'}
+            end
             title={collapsed ? label : undefined}
             aria-label={label}
             onClick={onSelect}

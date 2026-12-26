@@ -20,7 +20,7 @@ describe('balises sociales et favicons', () => {
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
     expect(html).toContain('<meta property="og:image:height" content="630" />');
     expect(html).toContain('<meta property="og:image:alt"');
-    expect(html).toContain('<meta property="og:title" content="Tableau de bord | Carnet de notes" />');
+    expect(html).toContain('<meta property="og:title" content="Carnet de notes hors ligne pour enseignants" />');
     expect(html).toContain('<meta property="og:description"');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain(`<meta name="twitter:image" content="${SOCIAL_IMAGE_URL}" />`);
@@ -51,9 +51,9 @@ describe('sitemap et robots.txt', () => {
   const robots = readPublic('robots.txt');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
-  it('liste exactement les neuf pages publiques en HTTPS', () => {
+  it('liste exactement les dix pages publiques en HTTPS', () => {
     expect(locs).toEqual(Object.keys(PAGE_METADATA).map((path) => `https://mesnotes.pages.dev${path}`));
-    expect((sitemap.match(/<url>/g) ?? []).length).toBe(9);
+    expect((sitemap.match(/<url>/g) ?? []).length).toBe(10);
   });
 
   it('autorise l’indexation de toutes les pages et indique l’adresse du sitemap', () => {

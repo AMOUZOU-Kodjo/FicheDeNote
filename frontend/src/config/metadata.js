@@ -5,6 +5,10 @@ export const SOCIAL_IMAGE_URL = `${SITE_PUBLIC_URL}/og-image.png`;
 
 export const PAGE_METADATA = Object.freeze({
   '/': {
+    title: 'Carnet de notes hors ligne pour enseignants',
+    description: 'Classes, élèves, notes, moyennes et fiches PDF/Excel A4 portrait, entièrement hors ligne. Vos données restent sur votre appareil.',
+  },
+  '/tableau-de-bord': {
     title: 'Tableau de bord | Carnet de notes',
     description: 'Retrouvez vos classes, élèves, évaluations et l’état de synchronisation de votre carnet de notes hors ligne.',
   },
@@ -42,7 +46,7 @@ export const PAGE_METADATA = Object.freeze({
   },
 });
 
-export const DEFAULT_METADATA = PAGE_METADATA['/'];
+export const DEFAULT_METADATA = PAGE_METADATA['/tableau-de-bord'];
 
 export function getPageMetadata(pathname) {
   return PAGE_METADATA[pathname] ?? DEFAULT_METADATA;

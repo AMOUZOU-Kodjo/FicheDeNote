@@ -10,7 +10,7 @@ import {
 
 describe('conditions générales d’utilisation', () => {
   it('sont accessibles depuis le pied de page', () => {
-    window.history.pushState({}, '', '/');
+    window.history.pushState({}, '', '/tableau-de-bord');
     render(<App />);
     const link = screen.getByRole('link', { name: 'Conditions générales' });
     expect(link.getAttribute('href')).toBe('/conditions-generales');

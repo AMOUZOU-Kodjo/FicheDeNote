@@ -6,7 +6,7 @@ import { readConsent } from '../../privacy/consent.js';
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.pushState({}, '', '/');
+  window.history.pushState({}, '', '/tableau-de-bord');
 });
 
 describe('bandeau de consentement aux cookies', () => {

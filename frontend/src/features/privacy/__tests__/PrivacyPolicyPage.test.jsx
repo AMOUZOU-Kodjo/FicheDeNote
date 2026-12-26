@@ -6,7 +6,7 @@ import { PRIVACY_CONTACT_EMAIL } from '../../../config/privacy.js';
 
 describe('politique de confidentialité', () => {
   it('est accessible depuis le pied de page de l’application', () => {
-    window.history.pushState({}, '', '/');
+    window.history.pushState({}, '', '/tableau-de-bord');
     render(<App />);
     const footerLink = screen.getByRole('link', { name: 'Politique de confidentialité' });
     expect(footerLink.getAttribute('href')).toBe('/politique-de-confidentialite');

@@ -15,6 +15,7 @@ describe('sidebar mobile', () => {
       removeEventListener: () => {},
     }));
 
+    window.history.pushState({}, '', '/tableau-de-bord');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
 

@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import App from '../App.jsx';
 
 const EXPECTED = {
-  '/': 'Créer ma première classe',
+  '/': 'Ouvrir mon carnet de notes',
+  '/tableau-de-bord': 'Créer ma première classe',
   '/classes': 'Créer une année scolaire',
   '/eleves': 'Créer ma première classe',
   '/grades': 'Créer une évaluation',
